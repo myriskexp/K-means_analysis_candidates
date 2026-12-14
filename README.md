@@ -1,140 +1,98 @@
-# Candidate Segmentation Using K-Means Clustering — Executive Portfolio Report (EN/ES)
+# Segmentación de candidatos con K-means (v2)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://myriskexp.github.io/K-means_analysis_candidates/)
 [![Deploy to GitHub Pages](https://github.com/myriskexp/K-means_analysis_candidates/actions/workflows/deploy.yml/badge.svg)](https://github.com/myriskexp/K-means_analysis_candidates/actions/workflows/deploy.yml)
-[![React](https://img.shields.io/badge/React-18+-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 
-🔗 **Live Demo**  
-https://myriskexp.github.io/K-means_analysis_candidates/
+🔗 **Sitio ejecutivo (EN/ES):** https://myriskexp.github.io/K-means_analysis_candidates/
 
-**Built by MyRiskExp** · React · Vite
+Segmentación de 10,348 candidatos de una plataforma de empleo en Colombia en **8 segmentos agrupados en 4 familias**, con un pipeline reproducible, validado estadísticamente y pensado para apoyar decisiones de reclutamiento.
 
-An interactive **executive-facing portfolio website** that presents an anonymized **candidate segmentation analysis using K-Means clustering**.  
-Designed for decision-makers in **HR, Finance, Operations, and Management**, the site translates clustering outputs into **clear business insights** for decision-making (without requiring deep statistical expertise).
+Esta es la segunda versión del proyecto. La primera se entregó a un cliente; esta versión la rehace con rigor metodológico y deja documentado qué se corrigió y por qué.
 
-Built as a React + Vite web artifact with **bilingual EN/ES support**, inline styling, and a portfolio-ready presentation format.
+> **Confidencialidad.** El análisis se hizo sobre una base seudonimizada (sin nombres, documentos, contactos ni direcciones). **La base no se incluye en este repositorio**; solo se publican el notebook, las figuras y una tabla de resultados agregados.
 
----
+## Resultado en una mirada
 
-## 📊 Website Sections (EN)
+| Familia | % | Segmentos | Rasgo distintivo |
+|---|---|---|---|
+| Núcleo con experiencia | 44.8 | Con experiencia (estudios finalizados / interrumpidos), Maduros con experiencia | Experiencia declarada; roles operativos y de logística |
+| Talento de entrada | 35.9 | Estudiantes en curso; Sin experiencia declarada (estudios finalizados / interrumpidos) | Sin experiencia registrada o aún estudiando |
+| Perfil especializado | 10.6 | Bilingües profesionales | Inglés 2.4 de 4 y mayor escolaridad |
+| Búsqueda intensiva | 8.6 | Alta actividad de búsqueda | 4.7 aplicaciones por candidato frente a 1.2-1.4 |
 
-| Section | Description |
+Los segmentos se validan con variables que **no entraron al modelo**: los bilingües se sobre-representan en intérprete/traductor (×8.4) y agente de call center (×4.2); los maduros, en conducción, servicios generales y mensajería (×1.6 a 1.8).
+
+## Qué se corrigió respecto a la v1
+
+| Problema en la v1 | Corrección en la v2 |
 |---|---|
-| Executive Summary | High-level business summary of the segmentation exercise, what was analyzed, and why it matters for decision-making. |
-| Business Context | Strategic framing of the hiring / candidate funnel context and the decision problem the segmentation supports. |
-| Data Scope | Overview of anonymized candidate data used in the analysis (scope, variables, and practical considerations). |
-| Method Summary | Executive explanation of the workflow used (data preparation, K-Means segmentation, validation) without technical code deep-dives. |
-| Segment Findings | Profiles of the identified candidate segments with practical differences and implications. |
-| Visual Insights | Interactive charts and visuals (distribution, segment composition, comparative views) to support interpretation. |
-| Recommendations | Action-oriented recommendations for recruitment strategy, targeting, prioritization, or operational decisions. |
-| Limitations | Key analytical limitations and interpretation boundaries for responsible use of results. |
-| Appendix / Notes | Portfolio notes and implementation context (kept anonymized and presentation-oriented). |
+| Dos clústeres (~2% c/u) eran artefactos del z-score sobre variables casi constantes (Español, Otros idiomas) | Esas variables salen del modelo y quedan como descriptivas; Español nativo ya no diferencia a los segmentos (V de Cramér = 0.03) |
+| Número de clústeres elegido solo con el método del codo | Barrido de k con inercia, silhouette, Calinski-Harabasz y Davies-Bouldin, más estabilidad por bootstrap y comparación contra datos permutados |
+| Variables binarias dominaban la distancia (~80%) | Z-score con tope ±3 para igualar el peso de las 7 variables |
+| Dummies sin categoría de referencia (la región pesaba 10 ejes) | Región y género solo describen; estado de estudios con 2 dummies y referencia |
+| Identificador reconstruido por índice | `Codigo_candidato` como llave en todo el pipeline, con validaciones `assert` |
+| Rutas de guardado de otro proyecto, sin markdown, celdas con resultados erróneos | Rutas relativas, semilla fija, markdown en cada decisión y registro de decisiones de limpieza |
+| PCA presentado como segunda segmentación | PCA solo para visualizar (2D y 3D) |
 
----
+## Metodología
 
-## 🔑 Key Highlights (EN)
+1. **Carga y validación** de la base (forma, clave única, ausencia de datos personales).
+2. **Diagnóstico de calidad** y decisiones de limpieza documentadas una por una: menores de 18 (se mantienen con bandera), región sin identificar y extranjeros (se mantienen como categorías), experiencia en blanco (se mantiene en 0 con bandera), tope en el percentil 99 para aplicaciones, exclusión de un registro corrupto en origen, y descarte de `Fecha_aplicacion` por inversión día/mes.
+3. **Variables del modelo (7):** edad (con tope p99), escolaridad, inglés, experiencia, aplicaciones (tope p99 + log1p) y dos dummies de estado de estudios.
+4. **Elección de k = 8** con estabilidad bootstrap (ARI medio 0.92), silhouette de 0.305 y ganancia sobre el azar; descartados k = 9 y 10 por clústeres menores al 6%.
+5. **Contraste con un segundo método** (Ward): ARI 0.61 y AMI 0.70.
+6. **Pruebas estadísticas** sobre variables externas al modelo: chi-cuadrado con V de Cramér y corrección de Holm.
+7. **Sensibilidad:** sin menores de 18 (ARI 0.99), sin tope ±3 (0.95), con otra semilla (0.99) y sin experiencia en blanco (0.77).
+8. **Perfiles e interpretación:** mapa de calor, PCA en 2D y 3D, nombres de segmentos y recomendación de negocio.
 
-- **Anonymized executive case study** for a candidate segmentation use case using **K-Means clustering**.
-- Built to communicate results to **non-technical stakeholders** while preserving analytical rigor.
-- Segmentation derived from a candidate dataset (portfolio version anonymized), structured for **decision support** rather than model explainability deep-dives.
-- Bilingual website experience (**English / Spanish toggle**) for broader portfolio usability.
-- Reproducible project format supported by:
-  - web report artifact (React + Vite)
-  - anonymized analysis report (PDF)
-  - anonymized Python notebook (`.ipynb`) for the analytical workflow (shared as portfolio artifact when applicable)
+## Recomendación de negocio
 
----
+1. **Bilingües (10.6%):** prioridad para vacantes con inglés; contacto dirigido en lugar de convocatoria masiva.
+2. **Núcleo con experiencia (44.8%):** canal por defecto para roles operativos y de logística; los maduros, para conducción, mensajería y servicios generales.
+3. **Talento de entrada (35.9%):** corregir el formulario antes de decidir con estos segmentos (hacer obligatoria la experiencia o permitir "sin experiencia" explícito). Para estudiantes, esquemas compatibles con estudiar.
+4. **Búsqueda intensiva (8.6%):** responder rápido y filtrar por ajuste, no por volumen de aplicaciones.
 
-## 🛠 Tech Stack (EN)
+## Limitaciones
 
-- **React + Vite** (portfolio website app)
-- **Single-page interface** with section-based navigation
-- **Inline CSS styles** (Tailwind-free for portability and direct customization)
-- **Custom SVG / inline visual components** for charts and executive visuals
-- **Bilingual content toggle (EN/ES)** inside the app
-- Minimal external dependencies beyond React/Vite runtime tooling
+- **Estructura de grupos débil:** silhouette de 0.305 y ganancia de solo 0.06 sobre datos sin estructura conjunta. Es una tipología útil de perfiles, no grupos naturales nítidos.
+- **Experiencia en blanco:** el 99% de los "sin experiencia" dejó el campo vacío. No se puede distinguir "sin experiencia" de "no diligenció". También afecta a estudiantes (38%), bilingües (26%) y alta actividad (16%).
+- **Variables discretas:** K-means cruza las binarias; las continuas aportan los perfiles de edad, inglés y aplicaciones.
+- **Alta actividad:** parte de su afinidad con muchas ocupaciones es mecánica (más aplicaciones, más tipologías).
+- **Género inferido por nombre** en el 73% de los casos; solo se usa de forma descriptiva (efecto despreciable).
+- **Alcance:** un solo mes (junio de 2025) y una sola plataforma; sin resultados de contratación no se valida el valor predictivo de los segmentos.
+- **Visualización:** el PCA explica 45.6% de la varianza en 2D y 59.0% en 3D, por lo que los segmentos se solapan en el plano.
 
----
+## Estructura del repositorio
 
-## 📄 Data & Method Note (EN)
+```
+├── analysis/
+│   ├── Candidatos_KMeans_PCA_v2.ipynb   # notebook público (v2), ejecutado
+│   ├── perfiles_clusters.csv            # perfiles agregados por segmento
+│   ├── intervalos_segmentos.csv         # intervalos de confianza agregados por segmento
+│   └── figuras/                         # gráficos generados por el notebook
+├── src/                                 # sitio web React + Vite (reporte ejecutivo EN/ES)
+├── .github/workflows/deploy.yml         # publica el sitio en GitHub Pages en cada push a main
+└── README.md
+```
 
-This portfolio example presents an **anonymized version** of a real candidate segmentation analysis.  
-All client-identifiable information (names, logos, sensitive references) has been removed.
+La base de candidatos y cualquier archivo con datos individuales están excluidos del repositorio (`.gitignore` bloquea `*.xlsx`, `*.xls` y `data/`).
 
-The objective of the website is to present the **decision-oriented findings** of the analysis in an executive format. It does **not** aim to document the Python code in technical detail inside the web experience.
+## Sitio web
 
----
+Reporte ejecutivo bilingüe que presenta los resultados de la v2 para lectores no técnicos (RR. HH., finanzas, operaciones). Usa las mismas figuras de `analysis/figuras/`.
 
-# Segmentación de candidatos mediante agrupamiento K-means — Reporte Ejecutivo de Portafolio (ES)
+```bash
+npm ci
+npm run dev      # desarrollo local
+npm run build    # genera dist/ (lo hace el workflow al publicar)
+```
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://myriskexp.github.io/K-means_analysis_candidates/)
-[![Deploy to GitHub Pages](https://github.com/myriskexp/K-means_analysis_candidates/actions/workflows/deploy.yml/badge.svg)](https://github.com/myriskexp/K-means_analysis_candidates/actions/workflows/deploy.yml)
-[![React](https://img.shields.io/badge/React-18+-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
+## Cómo reproducirlo
 
-🔗 **Demo en vivo**  
-https://myriskexp.github.io/K-means_analysis_candidates/
-**Built by MyRiskExp** · React · Vite
+- **Entorno:** Python 3.12 con pandas, numpy, scikit-learn, scipy, statsmodels, matplotlib y plotly.
+- **Datos:** el notebook espera una base seudonimizada en `data/Base_Candidatos_LIMPIA.xlsx` con una fila por candidato y las columnas descritas en su bloque de contexto. Al no incluirse la base, para reproducirlo se necesita una con la misma estructura.
+- **Ejecución:** abrir el notebook y usar *Restart & Run All*. Todo el notebook usa `random_state = 42`. Los pasos de estabilidad y sensibilidad son los más lentos.
 
-Sitio web interactivo de portafolio, orientado a ejecutivos, que presenta un análisis anonimizado de **segmentación de candidatos mediante agrupamiento K-means**.  
-Está diseñado para apoyar la toma de decisiones de perfiles de **Recursos Humanos, Finanzas, Operaciones y Gerencia**, traduciendo resultados analíticos en **insights accionables**, sin exigir conocimiento estadístico avanzado.
+## Autor
 
-Construido como artefacto web con **React + Vite**, soporte bilingüe **EN/ES**, estilos inline y formato visual apto para portafolio profesional.
-
----
-
-## 📊 Secciones del Sitio (ES)
-
-| Sección | Descripción |
-|---|---|
-| Resumen Ejecutivo | Síntesis de alto nivel del ejercicio de segmentación, qué se analizó y por qué importa para la toma de decisiones. |
-| Contexto de Negocio | Marco estratégico del proceso de reclutamiento / embudo de candidatos y del problema de decisión que apoya la segmentación. |
-| Alcance de Datos | Vista general de los datos anonimizados de candidatos utilizados (alcance, variables y consideraciones prácticas). |
-| Resumen Metodológico | Explicación ejecutiva del flujo de trabajo (preparación de datos, segmentación K-Means, validación) sin profundizar en el código. |
-| Hallazgos por Segmento | Perfiles de los segmentos identificados y sus diferencias prácticas e implicaciones. |
-| Insights Visuales | Gráficos y visualizaciones interactivas (distribución, composición de segmentos, comparativos) para apoyar la interpretación. |
-| Recomendaciones | Recomendaciones accionables para estrategia de reclutamiento, focalización, priorización u operaciones. |
-| Limitaciones | Principales limitaciones analíticas y límites de interpretación para un uso responsable de los resultados. |
-| Apéndice / Notas | Notas de portafolio y contexto de implementación (anonimizadas y orientadas a presentación). |
-
----
-
-## 🔑 Aspectos Clave (ES)
-
-- **Caso de estudio ejecutivo anonimizado** para un caso de segmentación de candidatos usando **agrupamiento K-means**.
-- Diseñado para comunicar resultados a **stakeholders no técnicos** sin perder rigor analítico.
-- La segmentación se deriva de un conjunto de datos de candidatos (versión de portafolio anonimizada), estructurada para **apoyar decisiones**, no para una explicación técnica profunda del modelo.
-- Experiencia web bilingüe (**selector Inglés / Español**) para mayor utilidad del portafolio.
-- Formato reproducible del proyecto mediante:
-  - artefacto web del reporte (React + Vite)
-  - informe de análisis anonimizado (PDF)
-  - cuaderno Python anonimizado (`.ipynb`) con el flujo analítico (compartible como artefacto de portafolio cuando aplique)
-
----
-
-## 🛠 Tech Stack (ES)
-
-- **React + Vite** (aplicación web de portafolio)
-- **Interfaz de una sola página** con navegación por secciones
-- **Estilos CSS inline** (sin Tailwind, para portabilidad y personalización directa)
-- **Componentes visuales SVG / inline** para gráficos y visuales ejecutivos
-- **Selector bilingüe (EN/ES)** dentro de la aplicación
-- Dependencias externas mínimas más allá del runtime de React/Vite
-
----
-
-## 📄 Nota sobre Datos y Método (ES)
-
-Este ejemplo de portafolio presenta una versión **anonimizada** de un análisis real de segmentación de candidatos.  
-Toda la información identificable del cliente (nombres, logos y referencias sensibles) fue removida.
-
-El objetivo del sitio es presentar los **hallazgos orientados a decisión** en un formato ejecutivo. **No** busca explicar en detalle técnico el código Python dentro de la experiencia web.
-
----
-
-## 👤 Credits
-
-Developed by MyRiskExp — Risk Analysis & Strategic Intelligence.
-
-© 2026 MyRiskExp. All rights reserved.
+Davidmegu | MyRiskExp

@@ -1,0 +1,9 @@
+segmento,n,pct,pct_ic_inf,pct_ic_sup,edad_ic_inf,edad_ic_sup,ingles_ic_inf,ingles_ic_sup,aplicaciones_ic_inf,aplicaciones_ic_sup,exp_en_blanco_ic_inf,exp_en_blanco_ic_sup
+Alta actividad de búsqueda,894,8.639,8.117,9.171,29.535,30.707,0.065,0.113,4.488,4.81,0.141,0.191
+Bilingües profesionales,1095,10.582,10.021,11.2,23.362,24.121,2.331,2.399,1.349,1.45,0.232,0.287
+"Con experiencia, estudios finalizados",2165,20.922,20.177,21.686,24.499,24.914,0.032,0.049,1.167,1.2,0.0,0.0
+"Con experiencia, estudios interrumpidos",1288,12.447,11.848,13.095,27.564,28.331,0.049,0.084,1.171,1.218,0.0,0.0
+Estudiantes en curso,1611,15.568,14.872,16.206,23.736,24.372,0.063,0.089,1.254,1.313,0.354,0.404
+Maduros con experiencia,1187,11.471,10.91,12.089,43.522,44.305,0.051,0.092,1.267,1.329,0.045,0.072
+"Sin experiencia declarada, estudios finalizados",896,8.659,8.117,9.171,23.971,24.807,0.015,0.04,1.195,1.264,0.98,0.994
+"Sin experiencia declarada, estudios interrumpidos",1212,11.712,11.094,12.273,28.292,29.375,0.021,0.046,1.258,1.323,0.996,1.0

@@ -1,5 +1,37 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import logo from "./assets/myriskexp-logo.png";
+import figPca from "../analysis/figuras/p12_pca_segmentos.png";
+import figHeatmap from "../analysis/figuras/p14_perfil_segmentos.png";
+import figKSweep from "../analysis/figuras/p06_barrido_k.png";
+import figStability from "../analysis/figuras/p07_estabilidad_k.png";
+import figLift from "../analysis/figuras/p10_lift_ocupaciones.png";
+
+const REPO_URL = "https://github.com/myriskexp/K-means_analysis_candidates";
+const NOTEBOOK_URL = `${REPO_URL}/blob/main/analysis/Candidatos_KMeans_PCA_v2.ipynb`;
+
+// ─── SEGMENT COLORS (grouped by family) ───────────────────────────────────────
+const C = {
+  core1: "#1D4ED8",
+  core2: "#3B82F6",
+  core3: "#93C5FD",
+  entry1: "#C2410C",
+  entry2: "#F97316",
+  entry3: "#FDBA74",
+  special: "#7C3AED",
+  search: "#16A34A",
+};
+
+// Shared numbers from the v2 notebook (aggregates only)
+const SEG = {
+  expDone: { pct: "20.9%", n: "2,165", value: 20.92 },
+  expInt: { pct: "12.4%", n: "1,288", value: 12.45 },
+  mature: { pct: "11.5%", n: "1,187", value: 11.47 },
+  students: { pct: "15.6%", n: "1,611", value: 15.57 },
+  noExpInt: { pct: "11.7%", n: "1,212", value: 11.71 },
+  noExpDone: { pct: "8.7%", n: "896", value: 8.66 },
+  bilingual: { pct: "10.6%", n: "1,095", value: 10.58 },
+  search: { pct: "8.6%", n: "894", value: 8.64 },
+};
 
 // ─── BILINGUAL CONTENT SCHEMA ─────────────────────────────────────────────────
 const content = {
@@ -17,63 +49,67 @@ const content = {
       limitations: "Limitations",
       appendix: "Appendix",
     },
-    badge: "Anonymized Case Study",
+    badge: "Anonymized Case Study · Version 2",
     labels: {
-      riskFlag: "Risk Flag",
+      riskFlag: "Data-quality flag",
       candidates: "candidates",
-      avgAge: "Avg. Age",
-      education: "Education",
-      gender: "Gender",
-      experience: "Experience",
-      searchBehavior: "Search Behavior",
-      topRoles: "Roles",
+      family: "Family",
+      avgAge: "Avg. age",
+      education: "Education (0–8)",
+      english: "English (0–4)",
+      experience: "Declared experience",
+      searchBehavior: "Applications",
+      topRoles: "Over-represented roles (lift vs. total)",
       donutSegments: "segments",
       techStack: "Tech Stack",
+      fixesV1: "Issue in v1",
+      fixesV2: "Fix in v2",
+      openNotebook: "Open the notebook on GitHub",
     },
     hero: {
       subtitle: "Risk Analysis & Decision Intelligence",
       title: "Candidate Segmentation Using K-Means Clustering",
       description:
-        "A data-driven approach to understanding applicant profiles through clustering analysis — identifying four distinct talent segments from 10,487 candidates across 2,546 positions.",
+        "A rebuilt, statistically validated segmentation of 10,348 job applicants from an online job board in Colombia: 8 candidate profiles grouped into 4 families that support recruitment decisions.",
       cta1: "View Findings",
       cta2: "Method Summary",
       cta3: "Recommendations",
       stats: [
-        { value: "10,487", label: "Candidates Analyzed" },
-        { value: "4", label: "Segments Identified" },
-        { value: "26", label: "Variables Processed" },
-        { value: "35", label: "AI-Classified Roles" },
+        { value: "10,348", label: "Candidates Analyzed" },
+        { value: "8", label: "Segments" },
+        { value: "4", label: "Segment Families" },
+        { value: "7", label: "Model Variables" },
       ],
     },
     summary: {
       title: "Executive Summary",
       intro:
-        "This analysis segments over 10,000 job applicants from a leading recruitment platform into four distinct profiles, enabling targeted talent management strategies. Below are the key takeaways for decision-makers.",
+        "This is version 2 of the analysis. Version 1 was delivered to a client; this version rebuilds it with stronger methodology and documents every correction. The applicant base splits into four families of profiles.",
       takeaways: [
         {
-          icon: "📊",
-          title: "Dominant Operational Talent Pool",
-          text: "65.4% of all applicants belong to a single segment of experienced workers (avg. age ~30) with completed technical or professional education. This group represents the core workforce pipeline for standard placement.",
+          icon: "🧱",
+          title: "Experienced core: 44.8%",
+          text: "Almost half of applicants declare work experience. They split by study status (completed or interrupted) and age, with a distinct mature group averaging 44 years. This is the default pipeline for operational and logistics roles.",
         },
         {
-          icon: "🚀",
-          title: "Large Emerging Talent Segment at Risk",
-          text: "29.9% of applicants are young (avg. ~28), with low education completion, minimal experience, and low job-search activity — representing both an opportunity for training programs and a risk of disengagement.",
+          icon: "🌱",
+          title: "Entry-level talent: 35.9%",
+          text: "Students currently enrolled plus two segments with no declared experience. Warning: 99% of the 'no experience' candidates left the field blank, so the form, not the people, may be driving this group.",
         },
         {
           icon: "🌐",
-          title: "Scarce Bilingual Talent",
-          text: "Only 2.2% of candidates have strong English and multilingual skills. This small but high-value segment targets interpreter and advisory roles, making them critical for bilingual service offerings.",
+          title: "Specialized bilingual profile: 10.6%",
+          text: "The most distinct segment: English 2.4 out of 4 and the highest education. It is 8.4× over-represented in interpreter/translator roles and 4.2× in call-center agent roles.",
         },
         {
-          icon: "⚠️",
-          title: "Geographic Concentration Risk",
-          text: "79% of all candidates are concentrated in just 5 metropolitan areas, with the capital region alone accounting for 36.6%. Mid-sized cities present untapped recruitment opportunities.",
+          icon: "🔁",
+          title: "Intensive search: 8.6%",
+          text: "Candidates who apply to 4.7 openings on average versus 1.2–1.4 in every other segment. Applying more does not mean a better fit, so screen them on fit rather than volume.",
         },
         {
-          icon: "🔍",
-          title: "Data Gaps Limit Precision",
-          text: "The source platform lacks critical variables such as years of experience, salary expectations, and vacancy metadata — limiting the model's predictive power and requiring enrichment for operational use.",
+          icon: "🧪",
+          title: "Validated, with honest limits",
+          text: "Segments are stable under resampling (mean ARI 0.92 at k = 8) and confirmed by occupations that never entered the model. The cluster structure is moderate (silhouette 0.305): a useful typology, not sharp natural groups.",
         },
       ],
     },
@@ -81,57 +117,49 @@ const content = {
       title: "Business Context",
       subtitle: "Why This Analysis Matters",
       problem:
-        "An international staffing and workforce solutions firm needed to understand who was actually applying to their published job openings through a major online recruitment platform. With over 16,000 applications across 2,500+ positions in Q1 2025, manual profiling was no longer viable.",
+        "A staffing and workforce-solutions firm publishes openings on an online job board in Colombia and needed to know who actually applies. Manual profiling of thousands of applicants a month was not viable, so the goal was a small set of interpretable profiles to guide sourcing and screening.",
       stakeholders: [
         {
           role: "HR & Talent Acquisition",
           icon: "👥",
-          text: "Needed a structured view of applicant profiles to improve screening speed, reduce bottlenecks in high-volume roles (auxiliary, operators, drivers), and design segment-specific recruitment pipelines.",
+          text: "Route each opening to the profiles most likely to fit it, and avoid mass calls when a targeted contact works better (for example, bilingual roles).",
         },
         {
           role: "Finance & Resource Planning",
           icon: "💰",
-          text: "Required visibility into talent availability by region and profile type to optimize recruitment budget allocation and evaluate cost-per-hire by segment.",
+          text: "Size recruitment effort by profile: a large experienced core, a large entry-level pool and two small but distinct niches.",
         },
         {
           role: "Operations & Service Delivery",
           icon: "⚙️",
-          text: "Needed to anticipate workforce supply constraints, detect mismatches between applicant profiles and client demands, and reduce post-placement turnover driven by poor candidate-role fit.",
+          text: "Anticipate which profiles feed operational, logistics, driving and service roles, and where the data is too weak to decide.",
         },
       ],
       scope:
-        "The analysis covered 10,487 unique candidates who applied to approximately 2,546 job openings, generating around 16,191 total applications. All personal identifiers were removed in compliance with data protection regulations. The dataset was enriched with 35 AI-classified job role categories.",
+        "Version 1 (k = 4) was delivered to the client in 2025. A later quality review found two artificial clusters and other methodological issues. Version 2 (December 2026) rebuilds the pipeline from a pseudonymized base, validates it statistically and replaces the original findings on this site.",
     },
     dataScope: {
       title: "Data & Analysis Scope",
       subtitle: "What Was Analyzed — In Plain Terms",
       description:
-        "The dataset included applicant records from a leading Latin American job platform, spanning the first quarter of 2025. Each record contained demographic, educational, linguistic, geographic, and application behavior information — but no personally identifiable data.",
+        "One month of applications (June 2025) from a single online job board. The base was pseudonymized before analysis: names, ID numbers, contacts and addresses were split into a restricted file that is not used here. Neither the base nor any candidate-level record is published.",
       items: [
+        { label: "Population", value: "10,348 unique candidates (one corrupted record excluded)" },
         {
-          label: "Population",
-          value: "10,487 unique candidates",
+          label: "Model variables (7)",
+          value: "Age, education level, English level, declared experience, number of applications, currently studying, studies interrupted",
         },
         {
-          label: "Applications",
-          value: "~16,191 total across ~2,546 openings",
+          label: "Descriptive only",
+          value: "Region, gender, native Spanish, other languages and 53 occupation categories: used to describe and validate segments, never to build them",
         },
-        {
-          label: "Variables Used",
-          value:
-            "26 features including age, education level, language skills, work experience, geographic region, and application volume",
-        },
-        {
-          label: "Job Categories",
-          value:
-            "35 role types classified using AI from job titles (e.g., auxiliary, driver, operator, advisor, technician)",
-        },
+        { label: "Applications", value: "1.55 per candidate on average (median 1), capped at the 99th percentile (7) for the model" },
       ],
       caveats: [
-        "Extraction and application dates were redacted from the source",
-        "No vacancy-level metadata was available (e.g., city, status, dates)",
-        "Experience data was limited to binary (has/doesn't have) — no years or relevance detail",
-        "Salary expectations and soft skills were not captured by the platform",
+        "31% of candidates left the experience field blank; it is kept as 0 with a flag and tested in a sensitivity run",
+        "201 candidates are under 18; they stay in the base with a flag (removing them changes nothing: ARI 0.99)",
+        "Application dates have day and month swapped in the source and cover a single month, so they are not used",
+        "Gender is inferred from first names in 73% of cases, so it is only descriptive",
       ],
       caveatTitle: "Data Quality Notes",
     },
@@ -139,153 +167,237 @@ const content = {
       title: "Method Summary",
       subtitle: "How the Segmentation Was Performed",
       intro:
-        "The analysis used a well-established data science technique to automatically group applicants into segments based on shared characteristics — without predefined categories. This approach lets the data reveal natural patterns that traditional filters or manual sorting cannot detect.",
+        "K-means groups candidates who share characteristics without predefined categories. Version 2 adds the checks that version 1 lacked: every cleaning decision is documented, the number of groups is chosen with several criteria, and the result is tested against a second method, random data and alternative scenarios.",
       steps: [
         {
-          title: "Data Preparation",
-          desc: "Personal identifiers were removed. Numerical variables (age, education level, application count) were standardized. Categorical variables (region, gender, education status) were encoded for analysis. Job roles were classified using AI into 35 categories.",
+          title: "Load, validate and clean",
+          desc: "Shape, unique key and absence of personal data are checked with assertions. Fourteen cleaning decisions are documented one by one (minors, unknown region, blank experience, outliers, corrupted row).",
         },
         {
-          title: "Segmentation Modeling",
-          desc: "The optimal number of groups (4) was determined using a standard evaluation method. The model was run both on the full 26-variable set and on a dimensionally reduced version (10 components capturing ~92% of variance) for validation.",
+          title: "Select and scale 7 variables",
+          desc: "Near-constant variables (native Spanish, other languages) leave the model. Applications are capped at p99 and log-transformed. All 7 variables use z-scores capped at ±3 so that no binary variable dominates the distance.",
         },
         {
-          title: "Quality Validation",
-          desc: "Segmentation quality was assessed using established metrics. Results showed moderate-to-good separation — typical for workforce data with correlated variables. The segments were found to be non-trivial and operationally meaningful.",
+          title: "Choose k = 8",
+          desc: "k from 2 to 10 compared with inertia, silhouette, Calinski-Harabasz and Davies-Bouldin, plus bootstrap stability and a comparison with permuted data. k = 8 has the best worst-case stability (mean ARI 0.92, min 0.71) and the largest gain over random (0.06).",
+        },
+        {
+          title: "Contrast with a second method",
+          desc: "Ward hierarchical clustering reproduces much of the solution (ARI 0.61, AMI 0.70).",
+        },
+        {
+          title: "Validate with external variables",
+          desc: "Chi-square with Cramér's V and Holm correction: 30 of 53 occupations differ significantly across segments. Native Spanish no longer separates segments (V = 0.03), confirming the v1 artifact is gone.",
+        },
+        {
+          title: "Sensitivity and interpretation",
+          desc: "The solution holds with another seed (ARI 0.99), without minors (0.99) and without the ±3 cap (0.95); it moves more without blank-experience records (0.77). PCA is used only to visualize.",
         },
       ],
+      fixesTitle: "What changed from version 1",
+      fixes: [
+        ["Two clusters (~2% each) were artifacts of z-scoring near-constant variables (native Spanish, other languages)", "Those variables leave the model and only describe segments"],
+        ["Number of clusters chosen only with the elbow method", "Four quality metrics, bootstrap stability and a comparison against permuted data"],
+        ["Binary variables carried ~80% of the distance", "Z-scores capped at ±3 so the 7 variables weigh evenly"],
+        ["Dummies without a reference category (region weighed 10 axes)", "Region and gender only describe; study status uses 2 dummies with a reference"],
+        ["Candidate ID rebuilt from the row index", "Pseudonymous key kept through the whole pipeline, checked with assertions"],
+        ["PCA presented as a second segmentation", "PCA used only for 2D and 3D visualization"],
+      ],
       artifacts:
-        "Reproducible artifacts (analysis notebook and full report) were produced and anonymized for portfolio purposes. No raw candidate data is included in any public material.",
+        "The public notebook, aggregated result tables and all figures are in the repository's analysis/ folder. No candidate-level data is included in any public material.",
     },
     findings: {
       title: "Segment Results",
-      subtitle: "Four Distinct Candidate Profiles Identified",
+      subtitle: "Eight Candidate Profiles in Four Families",
       clusters: [
         {
-          id: 0,
-          name: "Experienced Talent",
-          color: "#2563EB",
-          pct: "65.4%",
-          count: "6,805",
-          avgAge: "~30 years",
-          education: "Professional or technical, mostly completed",
-          gender: "Balanced, slightly more women",
-          experience: "High proportion with work experience",
-          searchBehavior: "Moderate application volume",
-          topRoles: [
-            { role: "Auxiliary", pct: "44.3%" },
-            { role: "Driver", pct: "9.6%" },
-            { role: "Advisor", pct: "9.3%" },
-            { role: "Operator", pct: "8.0%" },
-            { role: "Sales", pct: "4.2%" },
-          ],
-          interpretation:
-            "Core workforce pipeline. Responds well to standard placement in outsourcing, plant, and office roles. Requires efficient screening processes given the volume.",
-          riskFlag: false,
-        },
-        {
           id: 1,
-          name: "Bilingual Talent",
-          color: "#DC2626",
-          pct: "2.2%",
-          count: "228",
-          avgAge: "~27 years",
-          education: "Professional / postgraduate",
-          gender: "Balanced",
-          experience: "Only 13% report experience",
-          searchBehavior: "Low, targeted applications",
+          name: "Experienced, completed studies",
+          family: "Experienced core",
+          color: C.core1,
+          ...SEG.expDone,
+          avgAge: "24.7 years",
+          education: "3.3 (high school level)",
+          english: "0.04",
+          experience: "100%",
+          searchBehavior: "1.2 per candidate",
           topRoles: [
-            { role: "Interpreter/Agent", pct: "20.6%" },
-            { role: "Auxiliary", pct: "18.4%" },
-            { role: "Advisor", pct: "16.2%" },
-            { role: "Sales", pct: "4.4%" },
-            { role: "Analyst", pct: "4.4%" },
+            { role: "Warehouse assistant", lift: 1.19 },
+            { role: "General assistant", lift: 1.01 },
           ],
           interpretation:
-            "High-value niche for bilingual service positions. Strong academic credentials but limited formal work experience. Ideal for specialized client-facing roles requiring language skills.",
+            "The largest segment: young, experienced and with finished studies. Default pipeline for operational and logistics roles.",
           riskFlag: false,
         },
         {
           id: 2,
-          name: "Emerging Talent",
-          color: "#F97316",
-          pct: "29.9%",
-          count: "3,112",
-          avgAge: "~28 years",
-          education: "High school or technical, high dropout rate",
-          gender: "Balanced",
-          experience: "Minimal work experience",
-          searchBehavior: "Low — possibly due to discouragement",
+          name: "Experienced, interrupted studies",
+          family: "Experienced core",
+          color: C.core2,
+          ...SEG.expInt,
+          avgAge: "28.0 years",
+          education: "3.2 (high school level)",
+          english: "0.07",
+          experience: "100%",
+          searchBehavior: "1.2 per candidate",
           topRoles: [
-            { role: "Auxiliary", pct: "45.1%" },
-            { role: "Driver", pct: "9.8%" },
-            { role: "Advisor", pct: "8.7%" },
-            { role: "Operator", pct: "7.6%" },
-            { role: "Sales", pct: "3.7%" },
+            { role: "General services", lift: 1.29 },
+            { role: "Operator", lift: 1.23 },
           ],
           interpretation:
-            "Massive segment of young or vulnerable candidates in educational transition or seeking first employment. High potential for basic operational roles or structured training programs.",
-          riskFlag: true,
+            "Same experience profile as above, but every candidate interrupted their studies. Leans toward general services and operator roles.",
+          riskFlag: false,
         },
         {
           id: 3,
-          name: "Transitional Talent",
-          color: "#16A34A",
-          pct: "2.5%",
-          count: "258",
-          avgAge: "~33 years",
-          education: "Varied",
-          gender: "Diverse profiles",
-          experience: "Mixed",
-          searchBehavior: "Varied, some language barriers",
+          name: "Mature, experienced",
+          family: "Experienced core",
+          color: C.core3,
+          ...SEG.mature,
+          avgAge: "43.9 years",
+          education: "3.2 (high school level)",
+          english: "0.07",
+          experience: "94%",
+          searchBehavior: "1.3 per candidate",
           topRoles: [
-            { role: "Auxiliary", pct: "45.0%" },
-            { role: "Operator", pct: "10.9%" },
-            { role: "Driver", pct: "9.7%" },
-            { role: "Advisor", pct: "5.4%" },
-            { role: "Analyst", pct: "3.9%" },
+            { role: "Driver", lift: 1.79 },
+            { role: "General services", lift: 1.7 },
+            { role: "Courier / delivery", lift: 1.58 },
           ],
           interpretation:
-            "Niche group with low Spanish proficiency but functional English and other languages. May include foreign applicants or data quality anomalies. Requires specialized assessment before placement.",
+            "Defined by age (44 vs. 28 overall). The natural source for driving, courier and general-services openings.",
+          riskFlag: false,
+        },
+        {
+          id: 4,
+          name: "Current students",
+          family: "Entry-level talent",
+          color: C.entry1,
+          ...SEG.students,
+          avgAge: "24.1 years",
+          education: "4.4 (technical level)",
+          english: "0.08",
+          experience: "62% (38% blank)",
+          searchBehavior: "1.3 per candidate",
+          topRoles: [
+            { role: "Assistant", lift: 1.82 },
+            { role: "Promoter", lift: 1.81 },
+            { role: "Advisor", lift: 1.27 },
+          ],
+          interpretation:
+            "All currently studying, with above-average education. Suited to schedules compatible with study, such as assistant and promoter roles.",
+          riskFlag: false,
+        },
+        {
+          id: 5,
+          name: "No declared experience, interrupted studies",
+          family: "Entry-level talent",
+          color: C.entry2,
+          ...SEG.noExpInt,
+          avgAge: "28.8 years",
+          education: "2.9 (below high school)",
+          english: "0.03",
+          experience: "0% (99.8% blank)",
+          searchBehavior: "1.3 per candidate",
+          topRoles: [
+            { role: "General services", lift: 1.56 },
+            { role: "Operator", lift: 1.33 },
+            { role: "Driver", lift: 1.17 },
+          ],
+          interpretation:
+            "Almost all left the experience field blank, so we cannot tell 'no experience' from 'did not fill it in'. Fix the form before deciding with this segment.",
           riskFlag: true,
+        },
+        {
+          id: 6,
+          name: "No declared experience, completed studies",
+          family: "Entry-level talent",
+          color: C.entry3,
+          ...SEG.noExpDone,
+          avgAge: "24.4 years",
+          education: "3.0 (high school level)",
+          english: "0.03",
+          experience: "0% (98.8% blank)",
+          searchBehavior: "1.2 per candidate",
+          topRoles: [
+            { role: "Warehouse assistant", lift: 1.25 },
+            { role: "General services", lift: 1.08 },
+          ],
+          interpretation:
+            "Young, finished studies, experience field blank. Same data-quality caveat as the previous segment.",
+          riskFlag: true,
+        },
+        {
+          id: 7,
+          name: "Bilingual professionals",
+          family: "Specialized profile",
+          color: C.special,
+          ...SEG.bilingual,
+          avgAge: "23.7 years",
+          education: "5.1 (technologist / university)",
+          english: "2.37",
+          experience: "74%",
+          searchBehavior: "1.4 per candidate",
+          topRoles: [
+            { role: "Interpreter / translator", lift: 8.42 },
+            { role: "Call-center agent", lift: 4.22 },
+            { role: "Analyst", lift: 3.12 },
+          ],
+          interpretation:
+            "The most distinct segment. Priority profile for any opening that requires English; reach them with targeted contact instead of mass calls.",
+          riskFlag: false,
+        },
+        {
+          id: 8,
+          name: "High search activity",
+          family: "Intensive search",
+          color: C.search,
+          ...SEG.search,
+          avgAge: "30.1 years",
+          education: "3.2 (high school level)",
+          english: "0.09",
+          experience: "83%",
+          searchBehavior: "4.7 per candidate",
+          topRoles: [
+            { role: "Assistant", lift: 2.4 },
+            { role: "Driver", lift: 2.38 },
+            { role: "Courier / delivery", lift: 2.29 },
+          ],
+          interpretation:
+            "Defined by volume of applications; otherwise close to average. Part of their spread across occupations is mechanical (more applications touch more categories).",
+          riskFlag: false,
         },
       ],
     },
     visuals: {
       title: "Visual Insights",
-      subtitle: "Decision-Focused Data Views",
+      subtitle: "Figures Generated by the Notebook",
       clusterDistTitle: "Segment Size Distribution",
-      profileTitle: "Segment Profile Comparison",
-      mapTitle: "2D Cluster Map (PCA Projection)",
+      mapTitle: "2D Segment Map (PCA, visualization only)",
       mapDesc:
-        "The horizontal axis represents multilingual academic capital (higher English, education, other languages). The vertical axis represents active labor maturity (higher experience, age, application volume). Each dot is a candidate, colored by segment.",
-      summaryTitle: "Segment Characteristics Summary",
-      geoTitle: "Geographic Distribution",
-      geoData: [
-        { region: "Capital Region", pct: "36.6%", n: "3,824" },
-        { region: "Medellín Metro", pct: "14.6%", n: "1,523" },
-        { region: "Cali Metro", pct: "12.0%", n: "1,257" },
-        { region: "Barranquilla", pct: "8.3%", n: "868" },
-        { region: "Bucaramanga", pct: "7.4%", n: "771" },
-        { region: "Pereira", pct: "4.5%", n: "466" },
-        { region: "Cartagena", pct: "4.0%", n: "420" },
-        { region: "Ibagué", pct: "2.3%", n: "242" },
-        { region: "Other", pct: "9.6%", n: "1,005" },
+        "PC1 (27.8%) is education: higher schooling, current studies and English to the right. PC2 (17.8%) is labor maturity: experience and age at the top. Together they explain 45.6% of the variance, so segments overlap; assignment uses all 7 variables.",
+      familyTitle: "Families of Segments",
+      familyData: [
+        { region: "Experienced core", pct: "44.8%", n: "4,640" },
+        { region: "Entry-level talent", pct: "35.9%", n: "3,719" },
+        { region: "Specialized profile", pct: "10.6%", n: "1,095" },
+        { region: "Intensive search", pct: "8.6%", n: "894" },
       ],
-      demographicTitle: "Demographic Snapshot",
+      demographicTitle: "Base Snapshot",
       demographics: [
-        { label: "Gender Split", value: "61% Male · 39% Female" },
-        { label: "Average Age", value: "28.1 years (Median: 25)" },
-        {
-          label: "Age Concentration",
-          value: "50.2% aged 16–25; 80% aged 19–42",
-        },
-        {
-          label: "Education",
-          value: "39% high school; 21% technical; 15% university",
-        },
-        { label: "English Proficiency", value: "86% report no English skills" },
-        { label: "Work Experience", value: "68.7% report having experience" },
+        { label: "Candidates", value: "10,348 (June 2025, one job board)" },
+        { label: "Average age", value: "28.0 years (median 25)" },
+        { label: "Declared experience", value: "69% (31% left the field blank)" },
+        { label: "Applications", value: "1.55 per candidate (median 1)" },
+        { label: "Largest region", value: "36.7% of candidates (regions anonymized)" },
+        { label: "Under 18", value: "201 candidates, kept with a flag" },
+      ],
+      galleryTitle: "Model Selection and Validation",
+      gallery: [
+        { key: "heatmap", caption: "Segment profiles: standard deviations from the overall mean for each model variable." },
+        { key: "kSweep", caption: "Quality metrics for k = 2 to 10 (inertia, silhouette, Calinski-Harabasz, Davies-Bouldin)." },
+        { key: "stability", caption: "Bootstrap stability (ARI) and gain over permuted data by k." },
+        { key: "lift", caption: "Occupation lift by segment: categories that never entered the model." },
       ],
     },
     implications: {
@@ -296,37 +408,33 @@ const content = {
           name: "HR & Talent Acquisition",
           icon: "👥",
           items: [
-            "Design differentiated screening pipelines per segment to reduce bottleneck in high-volume roles (auxiliary alone accounts for ~44% of applications).",
-            "Create a dedicated fast-track channel for the bilingual talent segment (2.2%) — they apply selectively and may be lost to competitors if response times are slow.",
-            "Develop first-job placement programs targeting the Emerging Talent segment (29.9%), especially those with incomplete education who show low search activity.",
-            "Implement language assessment protocols for the Transitional segment to separate data quality issues from genuine multilingual candidates.",
+            "Send English-required openings straight to the bilingual segment (10.6%) with direct outreach.",
+            "Use the experienced core (44.8%) as the default pool for operational and logistics roles; draw on the mature segment for driving, courier and general services.",
+            "Screen high-activity applicants (8.6%) on fit, not on how many openings they applied to.",
           ],
         },
         {
           name: "Finance & Planning",
           icon: "💰",
           items: [
-            "Allocate recruitment budget proportionally: ~65% to standard pipeline processing, ~25% to emerging talent development programs, ~10% to specialized bilingual and transitional assessment.",
-            "Evaluate cost-per-hire differentials by segment — bilingual candidates likely require premium sourcing while operational segments can leverage volume efficiencies.",
-            "Geographic concentration (79% in 5 cities) suggests opportunity to optimize regional office costs and explore lower-cost recruitment in mid-size markets.",
+            "Most volume comes from two families (80.7%); niche profiles are small but easy to target, so outreach can be cheaper per hire.",
+            "Do not budget programs for the 'no experience' segments until the form problem is fixed; their size may be inflated by blank fields.",
           ],
         },
         {
           name: "Operations & Delivery",
           icon: "⚙️",
           items: [
-            "Anticipate placement bottlenecks: top 3 role categories (auxiliary, driver, operator) concentrate the majority of applications, creating selection team overload.",
-            "Use cluster-based matching to align applicants with positions more efficiently — reducing mismatch, early turnover, and post-placement costs.",
-            "Monitor candidates with extremely high application volumes (up to 150 applications) as a signal of potential disengagement or need for guided job orientation.",
+            "Match roles to segments using the occupation lifts rather than demographics alone.",
+            "Offer study-compatible schedules to current students (15.6%), who lean toward assistant and promoter roles.",
           ],
         },
         {
-          name: "Cross-Functional",
+          name: "Data & Product",
           icon: "🔗",
           items: [
-            "Integrate segmentation outputs into the CRM/ATS to enable segment-aware communications and automated routing.",
-            "Use these profiles as a benchmark for comparing actual vacancy demand versus talent supply — identifying structural mismatches early.",
-            "Consider the ~8.6% underage applicants (≤18) as a compliance monitoring signal requiring age-appropriate role assignment protocols.",
+            "Make the experience section mandatory or add an explicit 'no experience' option on the application form.",
+            "Collect hiring outcomes so the segments can be tested for predictive value, not just description.",
           ],
         },
       ],
@@ -335,39 +443,35 @@ const content = {
       title: "Recommendations & Next Steps",
       subtitle: "From Insight to Action",
       shortTerm: {
-        title: "Short-Term Actions (0–90 Days)",
+        title: "Short-Term Actions",
         items: [
-          "Implement segment tags in the applicant tracking system to enable cluster-aware filtering and routing.",
-          "Create a bilingual talent fast-response protocol — these 228 candidates are high-value and should receive priority outreach within 48 hours.",
-          "Launch a pilot screening pathway for the Emerging Talent segment in one metropolitan area, pairing basic operational roles with onboarding support.",
-          "Audit the Transitional segment (258 candidates) to separate genuine multilingual profiles from data entry anomalies.",
+          "Bilingual professionals: priority for openings with English (interpretation, bilingual call center, analyst); targeted contact instead of mass calls.",
+          "Experienced core: default channel for operational and logistics roles; mature candidates for driving, courier and general services.",
+          "High search activity: respond quickly and filter by fit, not by volume of applications.",
         ],
       },
       mediumTerm: {
-        title: "Medium-Term Actions (90–180 Days)",
+        title: "Medium-Term Actions",
         items: [
-          "Expand data capture on the recruitment platform to include years of experience, salary expectations, and skills assessments.",
-          "Develop differentiated application funnels by segment to reduce process congestion in high-volume categories.",
-          "Explore recruitment expansion in mid-size cities (Bucaramanga, Pereira) where talent pools are less saturated.",
-          "Build a demand-supply alignment dashboard comparing segmentation profiles with the most-requested roles from client companies.",
+          "Fix the application form before making decisions with the entry-level segments (mandatory experience section or an explicit 'no experience' option).",
+          "For current students, design study-compatible schemes (assistant, promoter).",
+          "Add more months and sources to test whether the profiles are stable over time.",
         ],
       },
       monitoring: {
         title: "Monitoring & Decision Checkpoints",
         items: [
-          "Track placement success rates by segment quarterly to validate segment-based strategies.",
-          "Monitor time-to-fill metrics by segment and region for early detection of supply constraints.",
-          "Refresh the segmentation model semi-annually as new applicant data accumulates.",
-          "Conduct A/B tests comparing segment-aware versus generic screening on a sample of vacancies.",
+          "Link segments to hiring and retention outcomes to measure their predictive value.",
+          "Re-run the pipeline with new data and compare against this solution with ARI.",
+          "Track the share of blank experience fields after the form change.",
         ],
       },
       inaction: {
         title: "Risks of Inaction",
         items: [
-          "Continued one-size-fits-all screening increases cost-per-hire and time-to-fill for all segments.",
-          "Loss of scarce bilingual talent to faster-responding competitors.",
-          "Growing disengagement in the Emerging Talent segment without structured onboarding paths.",
-          "75% of candidates cluster in operationally-oriented, low-qualification profiles — without active talent development, this concentration deepens dependency on a narrow skill base.",
+          "Deciding on 'no experience' segments that may only reflect an incomplete form.",
+          "Losing scarce bilingual candidates to slower, mass-call processes.",
+          "Rewarding application volume instead of fit in high-activity candidates.",
         ],
       },
     },
@@ -376,24 +480,24 @@ const content = {
       subtitle: "What This Analysis Cannot Tell You",
       items: [
         {
-          title: "Model Assumptions",
-          text: "The clustering model assumes roughly spherical, similarly-sized groups. One segment represents 65% of all candidates, which partially violates this assumption. Results should be treated as directional guidance, not definitive classification.",
+          title: "Moderate cluster structure",
+          text: "Silhouette is 0.305 and the gain over data without joint structure is only 0.06. Treat the segments as a useful typology of profiles, not as sharp natural groups.",
         },
         {
-          title: "Data Completeness",
-          text: "The source platform does not capture years of experience, salary expectations, application dates, or vacancy metadata (city, status, dates). These gaps limit the granularity of segment profiles.",
+          title: "Blank experience field",
+          text: "99% of the 'no experience' candidates left the field empty; it also affects students (38%), bilingual (26%) and high-activity (16%) candidates. 'No experience' and 'did not fill in' cannot be told apart.",
         },
         {
-          title: "Sensitivity to Outliers",
-          text: "Extreme values — such as candidates with 150+ applications or incomplete language data — can influence cluster boundaries. The Transitional segment in particular may reflect data quality issues rather than a true behavioral profile.",
+          title: "Discrete variables",
+          text: "K-means essentially crosses the binary variables (experience, study status); the continuous ones shape the age, English and application profiles.",
         },
         {
-          title: "Refresh Requirements",
-          text: "Applicant pools evolve over time. This segmentation reflects Q1 2025 data only and should be refreshed as new quarters are processed to maintain relevance.",
+          title: "Scope",
+          text: "One month and one job board. Without hiring outcomes, the predictive value of the segments is not validated.",
         },
         {
-          title: "Avoid Over-Interpretation",
-          text: "Segments are statistical groupings, not personality types or capability assessments. Individual candidates within a segment may vary significantly. Use segments for resource planning and process design, not for individual hiring decisions.",
+          title: "Avoid over-interpretation",
+          text: "Segments are statistical groupings for planning and process design, not assessments of individual candidates. Do not use them for individual hiring decisions.",
         },
       ],
     },
@@ -401,16 +505,16 @@ const content = {
       title: "Portfolio Notes",
       subtitle: "About This Case Study",
       notes: [
-        "No raw candidate data, personal identifiers, or sensitive information is included in any publicly shared material.",
-        "The segmentation methodology follows standard data science practices: z-score standardization, one-hot encoding, elbow method for cluster selection (k=4), PCA for dimensionality reduction (10 components, ~92% variance), and Silhouette/Calinski-Harabasz validation metrics.",
+        "No candidate-level data, personal identifiers or client information is included in any public material. The repository holds only the public notebook, aggregated tables and figures.",
+        "Pipeline: pseudonymized base → 14 documented cleaning decisions → 7 variables with z-scores capped at ±3 → K-means k = 8 (random_state 42) → Ward contrast → chi-square / Cramér's V with Holm correction → sensitivity → PCA for visualization only.",
+        "Version 1 (k = 4, elbow method) is superseded by this version.",
       ],
       techStack:
-        "Python · pandas · scikit-learn · K-Means · PCA · matplotlib · seaborn",
+        "Python 3.12 · pandas · NumPy · scikit-learn · SciPy · statsmodels · matplotlib · Plotly · React · Vite",
     },
     footer: {
       credits: "Credits",
-      developed:
-        "Developed by MyRiskExp — Risk Analysis & Strategic Intelligence.",
+      developed: "Developed by MyRiskExp — Risk Analysis & Strategic Intelligence.",
       rights: "© 2026 MyRiskExp. All rights reserved.",
     },
   },
@@ -428,63 +532,67 @@ const content = {
       limitations: "Limitaciones",
       appendix: "Anexo",
     },
-    badge: "Caso de Estudio Anonimizado",
+    badge: "Caso de Estudio Anonimizado · Versión 2",
     labels: {
-      riskFlag: "Señal de Riesgo",
+      riskFlag: "Alerta de calidad de dato",
       candidates: "candidatos",
-      avgAge: "Edad Prom.",
-      education: "Educación",
-      gender: "Género",
-      experience: "Experiencia",
-      searchBehavior: "Comportamiento",
-      topRoles: "Ocupaciones",
+      family: "Familia",
+      avgAge: "Edad prom.",
+      education: "Escolaridad (0–8)",
+      english: "Inglés (0–4)",
+      experience: "Experiencia declarada",
+      searchBehavior: "Aplicaciones",
+      topRoles: "Ocupaciones sobre-representadas (lift vs. total)",
       donutSegments: "segmentos",
-      techStack: "Stack Tecnológico",
+      techStack: "Tecnologías",
+      fixesV1: "Problema en la v1",
+      fixesV2: "Corrección en la v2",
+      openNotebook: "Ver el notebook en GitHub",
     },
     hero: {
-      subtitle: "Análisis de Riesgos e Inteligencia de Decisión",
-      title: "Segmentación de candidatos mediante agrupamiento K-means",
+      subtitle: "Análisis de Riesgos e Inteligencia para Decisiones",
+      title: "Segmentación de Candidatos con K-means",
       description:
-        "Un enfoque basado en datos para comprender perfiles de postulantes mediante análisis de agrupamiento — identificando cuatro segmentos distintos de talento a partir de 10,487 candidatos en 2,546 vacantes.",
+        "Segmentación reconstruida y validada estadísticamente de 10,348 candidatos de una bolsa de empleo en línea en Colombia: 8 perfiles agrupados en 4 familias para apoyar decisiones de reclutamiento.",
       cta1: "Ver Hallazgos",
-      cta2: "Resumen del Método",
+      cta2: "Resumen Metodológico",
       cta3: "Recomendaciones",
       stats: [
-        { value: "10,487", label: "Candidatos Analizados" },
-        { value: "4", label: "Segmentos Identificados" },
-        { value: "26", label: "Variables Procesadas" },
-        { value: "35", label: "Roles Clasificados con IA" },
+        { value: "10,348", label: "Candidatos Analizados" },
+        { value: "8", label: "Segmentos" },
+        { value: "4", label: "Familias" },
+        { value: "7", label: "Variables del Modelo" },
       ],
     },
     summary: {
       title: "Resumen Ejecutivo",
       intro:
-        "Este análisis segmenta a más de 10,000 postulantes de una plataforma líder de reclutamiento en cuatro perfiles diferenciados, habilitando estrategias de gestión de talento dirigidas. A continuación, los hallazgos clave para la toma de decisiones.",
+        "Esta es la versión 2 del análisis. La versión 1 se entregó a un cliente; esta la rehace con mayor rigor metodológico y documenta cada corrección. La base de candidatos se divide en cuatro familias de perfiles.",
       takeaways: [
         {
-          icon: "📊",
-          title: "Pool Dominante de Talento Operativo",
-          text: "El 65.4% de los postulantes pertenecen a un solo segmento de trabajadores experimentados (edad promedio ~30 años) con educación técnica o profesional finalizada. Este grupo constituye el canal principal de colocación estándar.",
+          icon: "🧱",
+          title: "Núcleo con experiencia: 44.8%",
+          text: "Casi la mitad declara experiencia laboral. Se separan por estado de estudios (finalizados o interrumpidos) y por edad, con un grupo de maduros de 44 años en promedio. Es el canal por defecto para roles operativos y de logística.",
         },
         {
-          icon: "🚀",
-          title: "Gran Segmento de Talento Emergente en Riesgo",
-          text: "El 29.9% de los candidatos son jóvenes (~28 años promedio), con baja finalización educativa, experiencia mínima y poca actividad de búsqueda — representando tanto una oportunidad de capacitación como un riesgo de desvinculación.",
+          icon: "🌱",
+          title: "Talento de entrada: 35.9%",
+          text: "Estudiantes en curso y dos segmentos sin experiencia declarada. Atención: el 99% de los \"sin experiencia\" dejó el campo vacío, así que el formulario, y no las personas, puede estar definiendo este grupo.",
         },
         {
           icon: "🌐",
-          title: "Talento Bilingüe Escaso",
-          text: "Solo el 2.2% de los candidatos tienen dominio sólido de inglés y habilidades multilingües. Este segmento pequeño pero de alto valor se orienta a roles de intérprete y asesoría, siendo crítico para servicios bilingües.",
+          title: "Perfil especializado bilingüe: 10.6%",
+          text: "El segmento más diferenciado: inglés de 2.4 sobre 4 y la mayor escolaridad. Está 8.4 veces sobre-representado en intérprete/traductor y 4.2 veces en agente de call center.",
         },
         {
-          icon: "⚠️",
-          title: "Riesgo de Concentración Geográfica",
-          text: "El 79% de todos los candidatos se concentran en solo 5 áreas metropolitanas, con la región capital representando el 36.6%. Las ciudades intermedias presentan oportunidades de reclutamiento sin explotar.",
+          icon: "🔁",
+          title: "Búsqueda intensiva: 8.6%",
+          text: "Candidatos que aplican a 4.7 vacantes en promedio frente a 1.2–1.4 en los demás segmentos. Aplicar más no implica mayor idoneidad: hay que filtrarlos por ajuste y no por volumen.",
         },
         {
-          icon: "🔍",
-          title: "Las Brechas de Datos Limitan la Precisión",
-          text: "La plataforma fuente carece de variables críticas como años de experiencia, expectativas salariales y metadatos de vacantes — limitando el poder predictivo del modelo y requiriendo enriquecimiento para uso operativo.",
+          icon: "🧪",
+          title: "Validado, con límites claros",
+          text: "Los segmentos son estables al remuestreo (ARI medio 0.92 con k = 8) y se confirman con ocupaciones que nunca entraron al modelo. La estructura es moderada (silhouette 0.305): una tipología útil, no grupos naturales nítidos.",
         },
       ],
     },
@@ -492,326 +600,387 @@ const content = {
       title: "Contexto de Negocio",
       subtitle: "Por Qué Importa Este Análisis",
       problem:
-        "Una firma internacional de soluciones de personal necesitaba comprender quién realmente se postulaba a sus vacantes publicadas a través de una plataforma líder de reclutamiento en línea. Con más de 16,000 aplicaciones en más de 2,500 posiciones durante el Q1 2025, el perfilamiento manual ya no era viable.",
+        "Una firma de servicios de personal publica vacantes en una bolsa de empleo en línea en Colombia y necesitaba saber quién aplica realmente. Perfilar a mano miles de candidatos al mes no era viable, así que el objetivo fue un conjunto pequeño de perfiles interpretables para orientar la búsqueda y la preselección.",
       stakeholders: [
         {
-          role: "RRHH y Atracción de Talento",
+          role: "Recursos Humanos y Atracción de Talento",
           icon: "👥",
-          text: "Necesitaban una visión estructurada de los perfiles de candidatos para mejorar la velocidad de filtrado, reducir cuellos de botella en roles de alto volumen (auxiliar, operarios, conductores) y diseñar pipelines de reclutamiento por segmento.",
+          text: "Dirigir cada vacante a los perfiles con más probabilidad de ajuste y evitar convocatorias masivas cuando un contacto dirigido funciona mejor (por ejemplo, roles bilingües).",
         },
         {
-          role: "Finanzas y Planificación",
+          role: "Finanzas y Planeación",
           icon: "💰",
-          text: "Requerían visibilidad sobre la disponibilidad de talento por región y tipo de perfil para optimizar la asignación del presupuesto de reclutamiento y evaluar el costo por contratación por segmento.",
+          text: "Dimensionar el esfuerzo de reclutamiento por perfil: un gran núcleo con experiencia, un gran grupo de entrada y dos nichos pequeños pero diferenciados.",
         },
         {
-          role: "Operaciones y Entrega de Servicio",
+          role: "Operaciones y Prestación del Servicio",
           icon: "⚙️",
-          text: "Necesitaban anticipar restricciones de oferta laboral, detectar desajustes entre perfiles de candidatos y demandas de clientes, y reducir la rotación post-colocación por mala alineación candidato-puesto.",
+          text: "Anticipar qué perfiles alimentan los roles operativos, de logística, conducción y servicios, y dónde el dato es demasiado débil para decidir.",
         },
       ],
       scope:
-        "El análisis cubrió 10,487 candidatos únicos que aplicaron a aproximadamente 2,546 vacantes, generando alrededor de 16,191 aplicaciones totales. Todos los identificadores personales fueron eliminados en cumplimiento de las regulaciones de protección de datos. El dataset fue enriquecido con 35 categorías de roles clasificadas por IA.",
+        "La versión 1 (k = 4) se entregó al cliente en 2025. Una revisión de calidad posterior encontró dos clústeres artificiales y otros problemas de método. La versión 2 (diciembre de 2026) reconstruye el pipeline sobre una base seudonimizada, lo valida estadísticamente y reemplaza los hallazgos originales en este sitio.",
     },
     dataScope: {
-      title: "Datos y Alcance del Análisis",
-      subtitle: "Qué Se Analizó — En Términos Simples",
+      title: "Alcance de Datos y Análisis",
+      subtitle: "Qué Se Analizó, en Términos Simples",
       description:
-        "El dataset incluyó registros de postulantes de una plataforma líder de empleo en Latinoamérica, correspondientes al primer trimestre de 2025. Cada registro contenía información demográfica, educativa, lingüística, geográfica y de comportamiento de aplicación — sin datos personales identificables.",
+        "Un mes de postulaciones (junio de 2025) de una sola bolsa de empleo en línea. La base se seudonimizó antes del análisis: nombres, documentos, contactos y direcciones se separaron en un archivo de acceso restringido que no se usa aquí. Ni la base ni registros a nivel de candidato se publican.",
       items: [
+        { label: "Población", value: "10,348 candidatos únicos (se excluyó un registro corrupto)" },
         {
-          label: "Población",
-          value: "10,487 candidatos únicos",
+          label: "Variables del modelo (7)",
+          value: "Edad, escolaridad, nivel de inglés, experiencia declarada, número de aplicaciones, estudiando actualmente, estudios interrumpidos",
         },
         {
-          label: "Aplicaciones",
-          value: "~16,191 en total sobre ~2,546 vacantes",
+          label: "Solo descriptivas",
+          value: "Región, género, español nativo, otros idiomas y 53 categorías de ocupación: describen y validan los segmentos, nunca los construyen",
         },
-        {
-          label: "Variables Utilizadas",
-          value:
-            "26 características incluyendo edad, nivel educativo, habilidades lingüísticas, experiencia laboral, región geográfica y volumen de aplicaciones",
-        },
-        {
-          label: "Categorías de Empleo",
-          value:
-            "35 tipos de roles clasificados con IA a partir de títulos de cargo (ej. auxiliar, conductor, operario, asesor, técnico)",
-        },
+        { label: "Aplicaciones", value: "1.55 por candidato en promedio (mediana 1), con tope en el percentil 99 (7) para el modelo" },
       ],
       caveats: [
-        "Las fechas de extracción y aplicación fueron redactadas de la fuente",
-        "No se dispuso de metadatos de las vacantes (ej. ciudad, estado, fechas)",
-        "La experiencia fue limitada a una variable binaria (tiene/no tiene) — sin años ni detalle de relevancia",
-        "Las expectativas salariales y habilidades blandas no fueron capturadas por la plataforma",
+        "El 31% dejó en blanco el campo de experiencia; se mantiene en 0 con bandera y se prueba en un escenario de sensibilidad",
+        "201 candidatos son menores de 18; se mantienen con bandera (quitarlos no cambia nada: ARI 0.99)",
+        "Las fechas de aplicación tienen día y mes invertidos en la fuente y cubren un solo mes, por lo que no se usan",
+        "El género se infiere del nombre en el 73% de los casos, por lo que solo es descriptivo",
       ],
-      caveatTitle: "Notas sobre Calidad de Datos",
+      caveatTitle: "Notas de Calidad de Datos",
     },
     method: {
-      title: "Resumen del Método",
-      subtitle: "Cómo Se Realizó la Segmentación",
+      title: "Resumen Metodológico",
+      subtitle: "Cómo Se Hizo la Segmentación",
       intro:
-        "El análisis utilizó una técnica establecida de ciencia de datos para agrupar automáticamente a los postulantes en segmentos basados en características compartidas — sin categorías predefinidas. Este enfoque permite que los datos revelen patrones naturales que los filtros tradicionales o la clasificación manual no pueden detectar.",
+        "K-means agrupa a los candidatos que comparten características sin categorías predefinidas. La versión 2 agrega los controles que faltaban en la versión 1: cada decisión de limpieza queda documentada, el número de grupos se elige con varios criterios y el resultado se contrasta con otro método, con datos aleatorios y con escenarios alternativos.",
       steps: [
         {
-          title: "Preparación de Datos",
-          desc: "Se eliminaron los identificadores personales. Las variables numéricas (edad, nivel educativo, número de aplicaciones) fueron estandarizadas. Las variables categóricas (región, género, estado de estudios) fueron codificadas para el análisis. Los roles laborales fueron clasificados mediante IA en 35 categorías.",
+          title: "Carga, validación y limpieza",
+          desc: "Se verifican con assert la forma, la llave única y la ausencia de datos personales. Catorce decisiones de limpieza se documentan una por una (menores, región sin identificar, experiencia en blanco, extremos, fila corrupta).",
         },
         {
-          title: "Modelado de Segmentación",
-          desc: "El número óptimo de grupos (4) se determinó usando un método de evaluación estándar. El modelo se ejecutó tanto sobre el conjunto completo de 26 variables como sobre una versión con reducción dimensional (10 componentes capturando ~92% de la varianza) para validación.",
+          title: "Selección y escalado de 7 variables",
+          desc: "Las variables casi constantes (español nativo, otros idiomas) salen del modelo. Las aplicaciones se topan en p99 y se transforman con log. Las 7 variables usan z-score con tope ±3 para que ninguna binaria domine la distancia.",
         },
         {
-          title: "Validación de Calidad",
-          desc: "La calidad de la segmentación se evaluó con métricas establecidas. Los resultados mostraron separación moderada a buena — típica para datos laborales con variables correlacionadas. Los segmentos resultaron no triviales y operativamente significativos.",
+          title: "Elección de k = 8",
+          desc: "Se compara k de 2 a 10 con inercia, silhouette, Calinski-Harabasz y Davies-Bouldin, más estabilidad por bootstrap y comparación contra datos permutados. k = 8 tiene la mejor estabilidad en el peor caso (ARI medio 0.92, mínimo 0.71) y la mayor ganancia sobre el azar (0.06).",
+        },
+        {
+          title: "Contraste con un segundo método",
+          desc: "El clustering jerárquico de Ward reproduce buena parte de la solución (ARI 0.61, AMI 0.70).",
+        },
+        {
+          title: "Validación con variables externas",
+          desc: "Chi-cuadrado con V de Cramér y corrección de Holm: 30 de 53 ocupaciones difieren significativamente entre segmentos. El español nativo ya no separa segmentos (V = 0.03), lo que confirma que el artefacto de la v1 desapareció.",
+        },
+        {
+          title: "Sensibilidad e interpretación",
+          desc: "La solución se mantiene con otra semilla (ARI 0.99), sin menores (0.99) y sin el tope ±3 (0.95); cambia más sin los registros de experiencia en blanco (0.77). El PCA solo se usa para visualizar.",
         },
       ],
+      fixesTitle: "Qué cambió respecto a la versión 1",
+      fixes: [
+        ["Dos clústeres (~2% c/u) eran artefactos del z-score sobre variables casi constantes (español nativo, otros idiomas)", "Esas variables salen del modelo y solo describen"],
+        ["Número de clústeres elegido solo con el método del codo", "Cuatro métricas de calidad, estabilidad por bootstrap y comparación contra datos permutados"],
+        ["Las variables binarias aportaban ~80% de la distancia", "Z-score con tope ±3 para igualar el peso de las 7 variables"],
+        ["Dummies sin categoría de referencia (la región pesaba 10 ejes)", "Región y género solo describen; estado de estudios con 2 dummies y referencia"],
+        ["Identificador reconstruido por índice", "Llave seudónima en todo el pipeline, verificada con assert"],
+        ["PCA presentado como una segunda segmentación", "PCA solo para visualizar en 2D y 3D"],
+      ],
       artifacts:
-        "Se produjeron artefactos reproducibles (cuaderno de análisis e informe completo) anonimizados para uso de portafolio. No se incluyen datos crudos de candidatos en ningún material público.",
+        "El notebook público, las tablas de resultados agregados y todas las figuras están en la carpeta analysis/ del repositorio. Ningún material público incluye datos a nivel de candidato.",
     },
     findings: {
-      title: "Resultados de Segmentación",
-      subtitle: "Cuatro Perfiles Distintos de Candidatos Identificados",
+      title: "Resultados por Segmento",
+      subtitle: "Ocho Perfiles de Candidatos en Cuatro Familias",
       clusters: [
         {
-          id: 0,
-          name: "Talento Experimentado",
-          color: "#2563EB",
-          pct: "65.4%",
-          count: "6,805",
-          avgAge: "~30 años",
-          education: "Profesional o técnico, mayormente finalizado",
-          gender: "Balanceado, ligeramente más mujeres",
-          experience: "Alta proporción con experiencia laboral",
-          searchBehavior: "Volumen moderado de aplicaciones",
-          topRoles: [
-            { role: "Auxiliar", pct: "44.3%" },
-            { role: "Conductor", pct: "9.6%" },
-            { role: "Asesor", pct: "9.3%" },
-            { role: "Operario", pct: "8.0%" },
-            { role: "Vendedor", pct: "4.2%" },
-          ],
-          interpretation:
-            "Canal principal de colocación. Responde bien a procesos estándar en outsourcing, planta y oficinas. Requiere procesos de filtrado eficientes dado el volumen.",
-          riskFlag: false,
-        },
-        {
           id: 1,
-          name: "Talento Bilingüe",
-          color: "#DC2626",
-          pct: "2.2%",
-          count: "228",
-          avgAge: "~27 años",
-          education: "Profesional / posgrado",
-          gender: "Balanceado",
-          experience: "Solo 13% reporta experiencia",
-          searchBehavior: "Aplicaciones bajas y dirigidas",
+          name: "Con experiencia, estudios finalizados",
+          family: "Núcleo con experiencia",
+          color: C.core1,
+          ...SEG.expDone,
+          avgAge: "24.7 años",
+          education: "3.3 (bachillerato)",
+          english: "0.04",
+          experience: "100%",
+          searchBehavior: "1.2 por candidato",
           topRoles: [
-            { role: "Agente/Intérprete", pct: "20.6%" },
-            { role: "Auxiliar", pct: "18.4%" },
-            { role: "Asesor", pct: "16.2%" },
-            { role: "Vendedor", pct: "4.4%" },
-            { role: "Analista", pct: "4.4%" },
+            { role: "Auxiliar de bodega", lift: 1.19 },
+            { role: "Auxiliar", lift: 1.01 },
           ],
           interpretation:
-            "Nicho de alto valor para posiciones de servicio bilingüe. Sólidas credenciales académicas pero experiencia laboral formal limitada. Ideal para roles especializados orientados al cliente que requieran habilidades lingüísticas.",
+            "El segmento más grande: jóvenes, con experiencia y estudios terminados. Canal por defecto para roles operativos y de logística.",
           riskFlag: false,
         },
         {
           id: 2,
-          name: "Talento en Despegue",
-          color: "#F97316",
-          pct: "29.9%",
-          count: "3,112",
-          avgAge: "~28 años",
-          education:
-            "Bachillerato o técnico, alta tasa de deserción académica",
-          gender: "Balanceado",
-          experience: "Experiencia laboral mínima",
-          searchBehavior: "Baja — posiblemente por desmotivación",
+          name: "Con experiencia, estudios interrumpidos",
+          family: "Núcleo con experiencia",
+          color: C.core2,
+          ...SEG.expInt,
+          avgAge: "28.0 años",
+          education: "3.2 (bachillerato)",
+          english: "0.07",
+          experience: "100%",
+          searchBehavior: "1.2 por candidato",
           topRoles: [
-            { role: "Auxiliar", pct: "45.1%" },
-            { role: "Conductor", pct: "9.8%" },
-            { role: "Asesor", pct: "8.7%" },
-            { role: "Operario", pct: "7.6%" },
-            { role: "Vendedor", pct: "3.7%" },
+            { role: "Servicios generales", lift: 1.29 },
+            { role: "Operario", lift: 1.23 },
           ],
           interpretation:
-            "Segmento masivo de candidatos jóvenes o vulnerables en transición educativa o buscando primer empleo. Alto potencial para roles operativos básicos o programas de capacitación estructurada.",
-          riskFlag: true,
+            "Mismo perfil de experiencia que el anterior, pero todos interrumpieron sus estudios. Se inclinan a servicios generales y operario.",
+          riskFlag: false,
         },
         {
           id: 3,
-          name: "Talento en Tránsito",
-          color: "#16A34A",
-          pct: "2.5%",
-          count: "258",
-          avgAge: "~33 años",
-          education: "Variada",
-          gender: "Perfiles diversos",
-          experience: "Mixta",
-          searchBehavior: "Variado, algunas barreras de idioma",
+          name: "Maduros con experiencia",
+          family: "Núcleo con experiencia",
+          color: C.core3,
+          ...SEG.mature,
+          avgAge: "43.9 años",
+          education: "3.2 (bachillerato)",
+          english: "0.07",
+          experience: "94%",
+          searchBehavior: "1.3 por candidato",
           topRoles: [
-            { role: "Auxiliar", pct: "45.0%" },
-            { role: "Operario", pct: "10.9%" },
-            { role: "Conductor", pct: "9.7%" },
-            { role: "Asesor", pct: "5.4%" },
-            { role: "Analista", pct: "3.9%" },
+            { role: "Conductor", lift: 1.79 },
+            { role: "Servicios generales", lift: 1.7 },
+            { role: "Mensajero / domiciliario", lift: 1.58 },
           ],
           interpretation:
-            "Grupo nicho con baja competencia en español pero inglés funcional y otros idiomas. Puede incluir postulantes extranjeros o anomalías de calidad de datos. Requiere evaluación especializada antes de la colocación.",
+            "Se define por la edad (44 frente a 28 del total). Fuente natural para vacantes de conducción, mensajería y servicios generales.",
+          riskFlag: false,
+        },
+        {
+          id: 4,
+          name: "Estudiantes en curso",
+          family: "Talento de entrada",
+          color: C.entry1,
+          ...SEG.students,
+          avgAge: "24.1 años",
+          education: "4.4 (técnica)",
+          english: "0.08",
+          experience: "62% (38% en blanco)",
+          searchBehavior: "1.3 por candidato",
+          topRoles: [
+            { role: "Asistente", lift: 1.82 },
+            { role: "Impulsador", lift: 1.81 },
+            { role: "Asesor", lift: 1.27 },
+          ],
+          interpretation:
+            "Todos estudian actualmente y tienen escolaridad sobre el promedio. Encajan en horarios compatibles con estudiar, como asistente e impulsador.",
+          riskFlag: false,
+        },
+        {
+          id: 5,
+          name: "Sin experiencia declarada, estudios interrumpidos",
+          family: "Talento de entrada",
+          color: C.entry2,
+          ...SEG.noExpInt,
+          avgAge: "28.8 años",
+          education: "2.9 (bajo bachillerato)",
+          english: "0.03",
+          experience: "0% (99.8% en blanco)",
+          searchBehavior: "1.3 por candidato",
+          topRoles: [
+            { role: "Servicios generales", lift: 1.56 },
+            { role: "Operario", lift: 1.33 },
+            { role: "Conductor", lift: 1.17 },
+          ],
+          interpretation:
+            "Casi todos dejaron vacío el campo de experiencia, así que no se distingue \"sin experiencia\" de \"no lo diligenció\". Hay que corregir el formulario antes de decidir con este segmento.",
           riskFlag: true,
+        },
+        {
+          id: 6,
+          name: "Sin experiencia declarada, estudios finalizados",
+          family: "Talento de entrada",
+          color: C.entry3,
+          ...SEG.noExpDone,
+          avgAge: "24.4 años",
+          education: "3.0 (bachillerato)",
+          english: "0.03",
+          experience: "0% (98.8% en blanco)",
+          searchBehavior: "1.2 por candidato",
+          topRoles: [
+            { role: "Auxiliar de bodega", lift: 1.25 },
+            { role: "Servicios generales", lift: 1.08 },
+          ],
+          interpretation:
+            "Jóvenes, con estudios terminados y el campo de experiencia vacío. Aplica la misma alerta de calidad de dato que al segmento anterior.",
+          riskFlag: true,
+        },
+        {
+          id: 7,
+          name: "Bilingües profesionales",
+          family: "Perfil especializado",
+          color: C.special,
+          ...SEG.bilingual,
+          avgAge: "23.7 años",
+          education: "5.1 (tecnológica / profesional)",
+          english: "2.37",
+          experience: "74%",
+          searchBehavior: "1.4 por candidato",
+          topRoles: [
+            { role: "Intérprete / traductor", lift: 8.42 },
+            { role: "Agente de call center", lift: 4.22 },
+            { role: "Analista", lift: 3.12 },
+          ],
+          interpretation:
+            "El segmento más diferenciado. Perfil prioritario para cualquier vacante que pida inglés; conviene contactarlos de forma dirigida en lugar de convocatoria masiva.",
+          riskFlag: false,
+        },
+        {
+          id: 8,
+          name: "Alta actividad de búsqueda",
+          family: "Búsqueda intensiva",
+          color: C.search,
+          ...SEG.search,
+          avgAge: "30.1 años",
+          education: "3.2 (bachillerato)",
+          english: "0.09",
+          experience: "83%",
+          searchBehavior: "4.7 por candidato",
+          topRoles: [
+            { role: "Asistente", lift: 2.4 },
+            { role: "Conductor", lift: 2.38 },
+            { role: "Mensajero / domiciliario", lift: 2.29 },
+          ],
+          interpretation:
+            "Se define por el volumen de aplicaciones; en lo demás es cercano al promedio. Parte de su dispersión entre ocupaciones es mecánica (más aplicaciones tocan más categorías).",
+          riskFlag: false,
         },
       ],
     },
     visuals: {
-      title: "Visualización de Resultados",
-      subtitle: "Vistas de Datos Orientadas a la Decisión",
+      title: "Visualización",
+      subtitle: "Figuras Generadas por el Notebook",
       clusterDistTitle: "Distribución por Tamaño de Segmento",
-      profileTitle: "Comparación de Perfiles por Segmento",
-      mapTitle: "Mapa de Clústeres 2D (Proyección PCA)",
+      mapTitle: "Mapa 2D de Segmentos (PCA, solo para visualizar)",
       mapDesc:
-        "El eje horizontal representa el capital académico-lingüístico (mayor inglés, educación, otros idiomas). El eje vertical representa la madurez laboral activa (mayor experiencia, edad, volumen de aplicaciones). Cada punto es un candidato, coloreado por segmento.",
-      summaryTitle: "Resumen de Características por Segmento",
-      geoTitle: "Distribución Geográfica",
-      geoData: [
-        { region: "Región Capital", pct: "36.6%", n: "3,824" },
-        { region: "Medellín Metro", pct: "14.6%", n: "1,523" },
-        { region: "Cali Metro", pct: "12.0%", n: "1,257" },
-        { region: "Barranquilla", pct: "8.3%", n: "868" },
-        { region: "Bucaramanga", pct: "7.4%", n: "771" },
-        { region: "Pereira", pct: "4.5%", n: "466" },
-        { region: "Cartagena", pct: "4.0%", n: "420" },
-        { region: "Ibagué", pct: "2.3%", n: "242" },
-        { region: "Otros", pct: "9.6%", n: "1,005" },
+        "PC1 (27.8%) es formación: mayor escolaridad, estudios en curso e inglés hacia la derecha. PC2 (17.8%) es madurez laboral: experiencia y edad arriba. Juntos explican el 45.6% de la varianza, por eso los segmentos se solapan; la asignación usa las 7 variables.",
+      familyTitle: "Familias de Segmentos",
+      familyData: [
+        { region: "Núcleo con experiencia", pct: "44.8%", n: "4,640" },
+        { region: "Talento de entrada", pct: "35.9%", n: "3,719" },
+        { region: "Perfil especializado", pct: "10.6%", n: "1,095" },
+        { region: "Búsqueda intensiva", pct: "8.6%", n: "894" },
       ],
-      demographicTitle: "Panorama Demográfico",
+      demographicTitle: "Panorama de la Base",
       demographics: [
-        { label: "Distribución por Género", value: "61% Hombres · 39% Mujeres" },
-        { label: "Edad Promedio", value: "28.1 años (Mediana: 25)" },
-        {
-          label: "Concentración Etaria",
-          value: "50.2% entre 16–25 años; 80% entre 19–42",
-        },
-        {
-          label: "Educación",
-          value: "39% bachillerato; 21% técnico; 15% universitario",
-        },
-        {
-          label: "Dominio de Inglés",
-          value: "86% no reporta conocimientos de inglés",
-        },
-        {
-          label: "Experiencia Laboral",
-          value: "68.7% reporta tener experiencia",
-        },
+        { label: "Candidatos", value: "10,348 (junio de 2025, una bolsa de empleo)" },
+        { label: "Edad promedio", value: "28.0 años (mediana 25)" },
+        { label: "Experiencia declarada", value: "69% (31% dejó el campo en blanco)" },
+        { label: "Aplicaciones", value: "1.55 por candidato (mediana 1)" },
+        { label: "Región más grande", value: "36.7% de los candidatos (regiones anonimizadas)" },
+        { label: "Menores de 18", value: "201 candidatos, mantenidos con bandera" },
+      ],
+      galleryTitle: "Selección y Validación del Modelo",
+      gallery: [
+        { key: "heatmap", caption: "Perfil de los segmentos: desviaciones estándar frente al promedio general en cada variable del modelo." },
+        { key: "kSweep", caption: "Métricas de calidad para k = 2 a 10 (inercia, silhouette, Calinski-Harabasz, Davies-Bouldin)." },
+        { key: "stability", caption: "Estabilidad por bootstrap (ARI) y ganancia frente a datos permutados por k." },
+        { key: "lift", caption: "Lift de ocupaciones por segmento: categorías que nunca entraron al modelo." },
       ],
     },
     implications: {
       title: "Implicaciones para la Decisión",
-      subtitle: "Qué Significa para Cada Función",
+      subtitle: "Qué Significa Para Cada Área",
       functions: [
         {
-          name: "RRHH y Atracción de Talento",
+          name: "Recursos Humanos y Atracción de Talento",
           icon: "👥",
           items: [
-            "Diseñar pipelines de filtrado diferenciados por segmento para reducir cuellos de botella en roles de alto volumen (auxiliar solo concentra ~44% de las aplicaciones).",
-            "Crear un canal de respuesta rápida dedicado para el segmento de talento bilingüe (2.2%) — aplican selectivamente y pueden perderse ante competidores si los tiempos de respuesta son lentos.",
-            "Desarrollar programas de colocación de primer empleo dirigidos al segmento de Talento en Despegue (29.9%), especialmente aquellos con educación incompleta y baja actividad de búsqueda.",
-            "Implementar protocolos de evaluación lingüística para el segmento en Tránsito para separar problemas de calidad de datos de candidatos genuinamente multilingües.",
+            "Dirigir las vacantes que piden inglés al segmento bilingüe (10.6%) con contacto directo.",
+            "Usar el núcleo con experiencia (44.8%) como base por defecto para roles operativos y de logística; los maduros para conducción, mensajería y servicios generales.",
+            "Evaluar a los candidatos de alta actividad (8.6%) por ajuste y no por cuántas vacantes aplicaron.",
           ],
         },
         {
-          name: "Finanzas y Planificación",
+          name: "Finanzas y Planeación",
           icon: "💰",
           items: [
-            "Asignar el presupuesto de reclutamiento proporcionalmente: ~65% al procesamiento de pipeline estándar, ~25% a programas de desarrollo de talento emergente, ~10% a evaluación especializada bilingüe y transicional.",
-            "Evaluar diferenciales de costo por contratación por segmento — los candidatos bilingües probablemente requieran fuentes premium mientras que los segmentos operativos pueden aprovechar eficiencias de volumen.",
-            "La concentración geográfica (79% en 5 ciudades) sugiere oportunidades de optimizar costos de oficinas regionales y explorar reclutamiento de menor costo en mercados de tamaño medio.",
+            "La mayor parte del volumen viene de dos familias (80.7%); los nichos son pequeños pero fáciles de focalizar, lo que puede abaratar el costo por contratación.",
+            "No presupuestar programas para los segmentos \"sin experiencia\" hasta corregir el formulario: su tamaño puede estar inflado por campos en blanco.",
           ],
         },
         {
-          name: "Operaciones y Entrega",
+          name: "Operaciones y Prestación del Servicio",
           icon: "⚙️",
           items: [
-            "Anticipar cuellos de botella de colocación: las 3 principales categorías de roles (auxiliar, conductor, operario) concentran la mayoría de aplicaciones, generando sobrecarga en el equipo de selección.",
-            "Usar matching basado en clústeres para alinear postulantes con posiciones más eficientemente — reduciendo desajustes, rotación temprana y costos post-colocación.",
-            "Monitorear candidatos con volúmenes de aplicación extremadamente altos (hasta 150 aplicaciones) como señal de potencial desvinculación o necesidad de orientación laboral guiada.",
+            "Asignar roles a segmentos usando los lifts por ocupación y no solo la demografía.",
+            "Ofrecer horarios compatibles con estudio a los estudiantes en curso (15.6%), que se inclinan a asistente e impulsador.",
           ],
         },
         {
-          name: "Transversal",
+          name: "Datos y Producto",
           icon: "🔗",
           items: [
-            "Integrar las salidas de segmentación al CRM/ATS para habilitar comunicaciones y enrutamiento automático conscientes del segmento.",
-            "Usar estos perfiles como benchmark para comparar la demanda real de vacantes versus la oferta de talento — identificando desajustes estructurales tempranamente.",
-            "Considerar el ~8.6% de postulantes menores de edad (≤18) como señal de monitoreo de cumplimiento que requiere protocolos de asignación de roles apropiados para la edad.",
+            "Hacer obligatoria la sección de experiencia o agregar la opción explícita \"sin experiencia\" en el formulario.",
+            "Registrar resultados de contratación para probar el valor predictivo de los segmentos, no solo su capacidad descriptiva.",
           ],
         },
       ],
     },
     recommendations: {
       title: "Recomendaciones y Próximos Pasos",
-      subtitle: "De la Perspectiva a la Acción",
+      subtitle: "Del Insight a la Acción",
       shortTerm: {
-        title: "Acciones a Corto Plazo (0–90 Días)",
+        title: "Acciones de Corto Plazo",
         items: [
-          "Implementar etiquetas de segmento en el sistema de seguimiento de candidatos para habilitar filtrado y enrutamiento conscientes del clúster.",
-          "Crear un protocolo de respuesta rápida para talento bilingüe — estos 228 candidatos son de alto valor y deben recibir contacto prioritario dentro de 48 horas.",
-          "Lanzar un piloto de ruta de filtrado para el segmento de Talento en Despegue en un área metropolitana, emparejando roles operativos básicos con soporte de onboarding.",
-          "Auditar el segmento en Tránsito (258 candidatos) para separar perfiles genuinamente multilingües de anomalías de ingreso de datos.",
+          "Bilingües profesionales: prioridad para vacantes con inglés (interpretación, call center bilingüe, analista); contacto dirigido en lugar de convocatoria masiva.",
+          "Núcleo con experiencia: canal por defecto para roles operativos y de logística; los maduros para conducción, mensajería y servicios generales.",
+          "Alta actividad de búsqueda: responder rápido y filtrar por ajuste, no por volumen de aplicaciones.",
         ],
       },
       mediumTerm: {
-        title: "Acciones a Mediano Plazo (90–180 Días)",
+        title: "Acciones de Mediano Plazo",
         items: [
-          "Ampliar la captura de datos en la plataforma de reclutamiento para incluir años de experiencia, expectativas salariales y evaluaciones de habilidades.",
-          "Desarrollar embudos de aplicación diferenciados por segmento para reducir la congestión en categorías de alto volumen.",
-          "Explorar la expansión de reclutamiento en ciudades intermedias (Bucaramanga, Pereira) donde los pools de talento están menos saturados.",
-          "Construir un dashboard de alineación oferta-demanda comparando perfiles de segmentación con los roles más solicitados por empresas clientes.",
+          "Corregir el formulario antes de decidir con los segmentos de entrada (sección de experiencia obligatoria u opción explícita \"sin experiencia\").",
+          "Para estudiantes en curso, diseñar esquemas compatibles con estudio (asistente, impulsador).",
+          "Agregar más meses y fuentes para probar si los perfiles son estables en el tiempo.",
         ],
       },
       monitoring: {
-        title: "Monitoreo y Puntos de Decisión",
+        title: "Monitoreo y Puntos de Control",
         items: [
-          "Rastrear tasas de éxito de colocación por segmento trimestralmente para validar estrategias basadas en segmentos.",
-          "Monitorear métricas de tiempo de cobertura por segmento y región para detección temprana de restricciones de oferta.",
-          "Refrescar el modelo de segmentación semestralmente conforme se acumulen nuevos datos de postulantes.",
-          "Realizar pruebas A/B comparando filtrado consciente del segmento versus genérico en una muestra de vacantes.",
+          "Vincular los segmentos con resultados de contratación y permanencia para medir su valor predictivo.",
+          "Reejecutar el pipeline con datos nuevos y comparar con esta solución mediante ARI.",
+          "Seguir la proporción de campos de experiencia en blanco después de cambiar el formulario.",
         ],
       },
       inaction: {
-        title: "Riesgos de la Inacción",
+        title: "Riesgos de No Actuar",
         items: [
-          "El filtrado genérico incrementa el costo por contratación y el tiempo de cobertura para todos los segmentos.",
-          "Pérdida de talento bilingüe escaso ante competidores con respuesta más rápida.",
-          "Creciente desvinculación en el segmento de Talento en Despegue sin rutas de onboarding estructuradas.",
-          "El 75% de los candidatos se agrupan en perfiles operativos de baja calificación — sin desarrollo activo del talento, esta concentración profundiza la dependencia de una base de habilidades estrecha.",
+          "Decidir sobre segmentos \"sin experiencia\" que pueden reflejar solo un formulario incompleto.",
+          "Perder candidatos bilingües escasos en procesos masivos y lentos.",
+          "Premiar el volumen de aplicaciones en lugar del ajuste en los candidatos de alta actividad.",
         ],
       },
     },
     limitations: {
       title: "Limitaciones y Uso Responsable",
-      subtitle: "Lo Que Este Análisis No Puede Decirle",
+      subtitle: "Lo Que Este Análisis No Puede Decir",
       items: [
         {
-          title: "Supuestos del Modelo",
-          text: "El modelo de agrupamiento asume grupos aproximadamente esféricos y de tamaño similar. Un segmento representa el 65% de todos los candidatos, lo cual viola parcialmente este supuesto. Los resultados deben tratarse como guía direccional, no como clasificación definitiva.",
+          title: "Estructura de grupos moderada",
+          text: "La silhouette es 0.305 y la ganancia frente a datos sin estructura conjunta es de solo 0.06. Los segmentos son una tipología útil de perfiles, no grupos naturales nítidos.",
         },
         {
-          title: "Completitud de Datos",
-          text: "La plataforma fuente no captura años de experiencia, expectativas salariales, fechas de aplicación ni metadatos de vacantes (ciudad, estado, fechas). Estas brechas limitan la granularidad de los perfiles de segmento.",
+          title: "Campo de experiencia en blanco",
+          text: "El 99% de los \"sin experiencia\" dejó el campo vacío; también afecta a estudiantes (38%), bilingües (26%) y alta actividad (16%). No se puede distinguir \"sin experiencia\" de \"no diligenció\".",
         },
         {
-          title: "Sensibilidad a Valores Extremos",
-          text: "Los valores extremos — como candidatos con 150+ aplicaciones o datos de idioma incompletos — pueden influir en los límites de los clústeres. El segmento en Tránsito en particular puede reflejar problemas de calidad de datos más que un perfil conductual real.",
+          title: "Variables discretas",
+          text: "K-means cruza sobre todo las variables binarias (experiencia, estado de estudios); las continuas aportan los perfiles de edad, inglés y aplicaciones.",
         },
         {
-          title: "Necesidad de Actualización",
-          text: "Los pools de postulantes evolucionan con el tiempo. Esta segmentación refleja solo datos del Q1 2025 y debe actualizarse conforme se procesen nuevos trimestres para mantener relevancia.",
+          title: "Alcance",
+          text: "Un solo mes y una sola bolsa de empleo. Sin resultados de contratación, no se valida el valor predictivo de los segmentos.",
         },
         {
-          title: "Evitar Sobre-Interpretación",
-          text: "Los segmentos son agrupaciones estadísticas, no tipos de personalidad ni evaluaciones de capacidad. Los candidatos individuales dentro de un segmento pueden variar significativamente. Use los segmentos para planificación de recursos y diseño de procesos, no para decisiones individuales de contratación.",
+          title: "Evitar la sobre-interpretación",
+          text: "Los segmentos son agrupaciones estadísticas para planear y diseñar procesos, no evaluaciones de candidatos individuales. No deben usarse para decisiones de contratación individuales.",
         },
       ],
     },
@@ -819,19 +988,26 @@ const content = {
       title: "Notas de Portafolio",
       subtitle: "Sobre Este Caso de Estudio",
       notes: [
-        "No se incluye ningún dato crudo de candidatos, identificadores personales ni información sensible en ningún material compartido públicamente.",
-        "La metodología de segmentación sigue prácticas estándar de ciencia de datos: estandarización z-score, codificación one-hot, método del codo para selección de clústeres (k=4), PCA para reducción dimensional (10 componentes, ~92% varianza), y métricas de validación Silhouette/Calinski-Harabasz.",
+        "Ningún material público incluye datos a nivel de candidato, identificadores personales ni información del cliente. El repositorio solo contiene el notebook público, tablas agregadas y figuras.",
+        "Pipeline: base seudonimizada → 14 decisiones de limpieza documentadas → 7 variables con z-score y tope ±3 → K-means k = 8 (random_state 42) → contraste con Ward → chi-cuadrado / V de Cramér con corrección de Holm → sensibilidad → PCA solo para visualizar.",
+        "La versión 1 (k = 4, método del codo) queda reemplazada por esta versión.",
       ],
       techStack:
-        "Python · pandas · scikit-learn · K-Means · PCA · matplotlib · seaborn",
+        "Python 3.12 · pandas · NumPy · scikit-learn · SciPy · statsmodels · matplotlib · Plotly · React · Vite",
     },
     footer: {
       credits: "Créditos",
-      developed:
-        "Desarrollado por MyRiskExp — Análisis de Riesgos e Inteligencia Estratégica.",
+      developed: "Desarrollado por MyRiskExp — Análisis de Riesgos e Inteligencia Estratégica.",
       rights: "© 2026 MyRiskExp. Todos los derechos reservados.",
     },
   },
+};
+
+const FIGURES = {
+  heatmap: figHeatmap,
+  kSweep: figKSweep,
+  stability: figStability,
+  lift: figLift,
 };
 
 // ─── STYLES ───────────────────────────────────────────────────────────────────
@@ -859,7 +1035,7 @@ function MiniBar({ data, maxVal }) {
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span
             style={{
-              width: 120,
+              width: 150,
               fontSize: 13,
               color: palette.mid,
               textAlign: "right",
@@ -898,72 +1074,11 @@ function MiniBar({ data, maxVal }) {
               fontFamily: "'DM Sans', sans-serif",
             }}
           >
-            {d.pct}
+            {d.label || d.pct}
           </span>
         </div>
       ))}
     </div>
-  );
-}
-
-// ─── CLUSTER SCATTER PLACEHOLDER ──────────────────────────────────────────────
-function ClusterScatter() {
-  const dots = [];
-  const rng = (seed) => {
-    let s = seed;
-    return () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    };
-  };
-  const r = rng(42);
-  // Cluster 0 - blue - center-upper area
-  for (let i = 0; i < 120; i++)
-    dots.push({
-      x: 30 + r() * 40,
-      y: 20 + r() * 35,
-      c: palette.accent,
-      o: 0.6,
-    });
-  // Cluster 1 - red - right area
-  for (let i = 0; i < 12; i++)
-    dots.push({
-      x: 65 + r() * 25,
-      y: 30 + r() * 25,
-      c: palette.red,
-      o: 0.8,
-    });
-  // Cluster 2 - orange - lower-left area
-  for (let i = 0; i < 55; i++)
-    dots.push({
-      x: 15 + r() * 45,
-      y: 50 + r() * 35,
-      c: palette.orange,
-      o: 0.6,
-    });
-  // Cluster 3 - green - upper-left
-  for (let i = 0; i < 12; i++)
-    dots.push({
-      x: 20 + r() * 25,
-      y: 15 + r() * 30,
-      c: palette.green,
-      o: 0.8,
-    });
-
-  return (
-    <svg viewBox="0 0 100 100" style={{ width: "100%", maxWidth: 500, height: "auto" }}>
-      <rect x="0" y="0" width="100" height="100" fill={palette.light} rx="4" />
-      <line x1="10" y1="50" x2="95" y2="50" stroke="#CBD5E1" strokeWidth="0.3" strokeDasharray="2" />
-      <line x1="50" y1="5" x2="50" y2="95" stroke="#CBD5E1" strokeWidth="0.3" strokeDasharray="2" />
-      {dots.map((d, i) => (
-        <circle key={i} cx={d.x} cy={d.y} r={1.2} fill={d.c} opacity={d.o} />
-      ))}
-      {/* Centroids */}
-      <text x="38" y="35" fontSize="4" fill={palette.accent} fontWeight="bold">✕</text>
-      <text x="75" y="42" fontSize="4" fill={palette.red} fontWeight="bold">✕</text>
-      <text x="35" y="68" fontSize="4" fill={palette.orange} fontWeight="bold">✕</text>
-      <text x="30" y="28" fontSize="4" fill={palette.green} fontWeight="bold">✕</text>
-    </svg>
   );
 }
 
@@ -998,7 +1113,7 @@ function DonutChart({ segments, donutLabel }) {
       })}
       <circle cx="60" cy="60" r="30" fill={palette.white} />
       <text x="60" y="58" textAnchor="middle" fontSize="10" fontWeight="700" fill={palette.dark} fontFamily="'DM Sans', sans-serif">
-        4
+        {segments.length}
       </text>
       <text x="60" y="68" textAnchor="middle" fontSize="5" fill={palette.slate} fontFamily="'DM Sans', sans-serif">
         {donutLabel}
@@ -1014,7 +1129,7 @@ function GeoBar({ data }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {data.map((d, i) => (
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ width: 110, fontSize: 12, color: palette.mid, textAlign: "right", flexShrink: 0, fontFamily: "'DM Sans', sans-serif" }}>
+          <span style={{ width: 150, fontSize: 12, color: palette.mid, textAlign: "right", flexShrink: 0, fontFamily: "'DM Sans', sans-serif" }}>
             {d.region}
           </span>
           <div style={{ flex: 1, background: "#E2E8F0", borderRadius: 3, height: 18, overflow: "hidden" }}>
@@ -1027,7 +1142,7 @@ function GeoBar({ data }) {
               }}
             />
           </div>
-          <span style={{ width: 65, fontSize: 12, fontWeight: 600, color: palette.dark, fontFamily: "'DM Sans', sans-serif" }}>
+          <span style={{ width: 95, fontSize: 12, fontWeight: 600, color: palette.dark, fontFamily: "'DM Sans', sans-serif" }}>
             {d.pct} ({d.n})
           </span>
         </div>
@@ -1519,8 +1634,26 @@ export default function App() {
               </div>
             ))}
           </div>
+          <h3 style={{ fontSize: 18, fontWeight: 700, color: palette.navy, marginBottom: 16 }}>{t.method.fixesTitle}</h3>
+          <div style={{ ...cardStyle, padding: 0, overflow: "hidden", marginBottom: 24 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", background: palette.navy, color: "#fff", fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              <div style={{ padding: "10px 16px" }}>{t.labels.fixesV1}</div>
+              <div style={{ padding: "10px 16px" }}>{t.labels.fixesV2}</div>
+            </div>
+            {t.method.fixes.map(([before, after], i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderTop: "1px solid #E2E8F0", fontSize: 13, lineHeight: 1.5 }}>
+                <div style={{ padding: "10px 16px", color: palette.mid }}>{before}</div>
+                <div style={{ padding: "10px 16px", color: palette.dark, background: "#F0FDF4" }}>{after}</div>
+              </div>
+            ))}
+          </div>
           <div style={{ ...cardStyle, background: palette.light }}>
-            <p style={{ fontSize: 13, color: palette.slate, margin: 0, fontStyle: "italic" }}>{t.method.artifacts}</p>
+            <p style={{ fontSize: 13, color: palette.slate, margin: 0, fontStyle: "italic" }}>
+              {t.method.artifacts}{" "}
+              <a href={NOTEBOOK_URL} target="_blank" rel="noreferrer" style={{ color: palette.accent, fontWeight: 600 }}>
+                {t.labels.openNotebook} →
+              </a>
+            </p>
           </div>
         </div>
       </section>
@@ -1531,7 +1664,7 @@ export default function App() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: isMobile ? "repeat(auto-fill, minmax(280px, 1fr))" : "repeat(auto-fill, minmax(480px, 1fr))",
+            gridTemplateColumns: isMobile ? "repeat(auto-fill, minmax(280px, 1fr))" : "repeat(auto-fill, minmax(440px, 1fr))",
             gap: 20,
           }}
         >
@@ -1581,7 +1714,7 @@ export default function App() {
                 <div>
                   <h3 style={{ fontSize: 18, fontWeight: 700, color: palette.navy, margin: 0 }}>{cl.name}</h3>
                   <span style={{ fontSize: 13, color: palette.slate }}>
-                    {cl.pct} · {cl.count} {t.labels.candidates}
+                    {cl.pct} · {cl.n} {t.labels.candidates} · {cl.family}
                   </span>
                 </div>
               </div>
@@ -1589,7 +1722,7 @@ export default function App() {
                 {[
                   [t.labels.avgAge, cl.avgAge],
                   [t.labels.education, cl.education],
-                  [t.labels.gender, cl.gender],
+                  [t.labels.english, cl.english],
                   [t.labels.experience, cl.experience],
                   [t.labels.searchBehavior, cl.searchBehavior],
                 ].map(([label, val], i) => (
@@ -1601,9 +1734,12 @@ export default function App() {
               </div>
               <div style={{ marginBottom: 16 }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: palette.slate, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                  Top {t.labels.topRoles}
+                  {t.labels.topRoles}
                 </div>
-                <MiniBar data={cl.topRoles.map((r) => ({ ...r, color: cl.color }))} maxVal={50} />
+                <MiniBar
+                  data={cl.topRoles.map((r) => ({ role: r.role, pct: String(r.lift), label: `×${r.lift.toFixed(2)}`, color: cl.color }))}
+                  maxVal={Math.max(3, ...cl.topRoles.map((r) => r.lift))}
+                />
               </div>
               <div style={{ background: palette.light, borderRadius: 8, padding: "12px 16px", fontSize: 13, lineHeight: 1.6, color: palette.mid }}>
                 {cl.interpretation}
@@ -1644,12 +1780,7 @@ export default function App() {
               <h4 style={{ fontSize: 15, fontWeight: 700, color: palette.navy, marginBottom: 16 }}>{t.visuals.clusterDistTitle}</h4>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <DonutChart
-                  segments={[
-                    { value: 65.41, color: palette.accent },
-                    { value: 2.19, color: palette.red },
-                    { value: 29.91, color: palette.orange },
-                    { value: 2.48, color: palette.green },
-                  ]}
+                  segments={t.findings.clusters.map((cl) => ({ value: cl.value, color: cl.color }))}
                   donutLabel={t.labels.donutSegments}
                 />
                 <div style={{ marginLeft: 20, fontSize: 13 }}>
@@ -1665,14 +1796,42 @@ export default function App() {
             <div style={cardStyle}>
               <h4 style={{ fontSize: 15, fontWeight: 700, color: palette.navy, marginBottom: 8 }}>{t.visuals.mapTitle}</h4>
               <p style={{ fontSize: 12, color: palette.slate, marginBottom: 12, lineHeight: 1.5 }}>{t.visuals.mapDesc}</p>
-              <ClusterScatter />
+              <img src={figPca} alt={t.visuals.mapTitle} style={{ width: "100%", height: "auto", borderRadius: 8 }} />
+            </div>
+            <div style={{ ...cardStyle, gridColumn: "1 / -1" }}>
+              <h4 style={{ fontSize: 15, fontWeight: 700, color: palette.navy, marginBottom: 8 }}>
+                {lang === "es" ? "Mapa 3D interactivo (PCA, solo para visualizar)" : "Interactive 3D map (PCA, visualization only)"}
+              </h4>
+              <p style={{ fontSize: 12, color: palette.slate, marginBottom: 12, lineHeight: 1.5 }}>
+                {lang === "es"
+                  ? "Muestra aleatoria de 5,000 candidatos anónimos. Arrastra para rotar, usa la rueda para acercar y haz clic en la leyenda para ocultar segmentos."
+                  : "Random sample of 5,000 anonymous candidates. Drag to rotate, scroll to zoom and click the legend to hide segments."}
+              </p>
+              <iframe
+                key={lang}
+                src={`${import.meta.env.BASE_URL}${lang === "es" ? "pca_3d.html" : "pca_3d_en.html"}`}
+                title="PCA 3D"
+                loading="lazy"
+                style={{ width: "100%", height: 680, border: "none", borderRadius: 8 }}
+              />
             </div>
           </div>
 
-          {/* Geographic */}
-          <div style={{ ...cardStyle, marginBottom: 24 }}>
-            <h4 style={{ fontSize: 15, fontWeight: 700, color: palette.navy, marginBottom: 16 }}>{t.visuals.geoTitle}</h4>
-            <GeoBar data={t.visuals.geoData} />
+          {/* Families */}
+          <div style={{ ...cardStyle, marginBottom: 40 }}>
+            <h4 style={{ fontSize: 15, fontWeight: 700, color: palette.navy, marginBottom: 16 }}>{t.visuals.familyTitle}</h4>
+            <GeoBar data={t.visuals.familyData} />
+          </div>
+
+          {/* Model selection & validation figures */}
+          <h3 style={{ fontSize: 18, fontWeight: 700, color: palette.navy, marginBottom: 16 }}>{t.visuals.galleryTitle}</h3>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 24 }}>
+            {t.visuals.gallery.map((g) => (
+              <figure key={g.key} style={{ ...cardStyle, margin: 0 }}>
+                <img src={FIGURES[g.key]} alt={g.caption} loading="lazy" style={{ width: "100%", height: "auto", borderRadius: 6 }} />
+                <figcaption style={{ fontSize: 12, color: palette.slate, marginTop: 10, lineHeight: 1.5 }}>{g.caption}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
@@ -1680,7 +1839,7 @@ export default function App() {
       {/* ─── IMPLICATIONS ─── */}
       <section id="implications" style={sectionStyle()}>
         {sectionTitle(t.implications.title, t.implications.subtitle)}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(480px, 1fr))", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill, minmax(440px, 1fr))", gap: 20 }}>
           {t.implications.functions.map((fn, i) => (
             <div key={i} style={cardStyle}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
@@ -1782,6 +1941,9 @@ export default function App() {
               {t.labels.techStack}
             </div>
             <p style={{ fontSize: 14, color: palette.mid, margin: 0, fontFamily: "monospace" }}>{t.appendix.techStack}</p>
+            <p style={{ fontSize: 13, margin: "10px 0 0" }}>
+              <a href={REPO_URL} target="_blank" rel="noreferrer" style={{ color: palette.accent, fontWeight: 600 }}>{REPO_URL.replace("https://", "")}</a>
+            </p>
           </div>
         </div>
       </section>

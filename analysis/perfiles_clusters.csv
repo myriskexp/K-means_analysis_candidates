@@ -1,0 +1,9 @@
+cluster,n,edad,nivel,ingles,exp,aplic,cursando,interr,pct,segmento,familia
+0,1288,27.957,3.157,0.065,1.0,1.195,0.0,1.0,12.447,"Con experiencia, estudios interrumpidos",Núcleo con experiencia
+1,1187,43.922,3.243,0.071,0.941,1.297,0.049,0.058,11.471,Maduros con experiencia,Núcleo con experiencia
+2,2165,24.7,3.289,0.04,1.0,1.183,0.0,0.0,20.922,"Con experiencia, estudios finalizados",Núcleo con experiencia
+3,1095,23.729,5.115,2.366,0.739,1.395,0.452,0.055,10.582,Bilingües profesionales,Perfil especializado
+4,1611,24.055,4.371,0.075,0.619,1.283,1.0,0.0,15.568,Estudiantes en curso,Talento de entrada
+5,1212,28.826,2.933,0.033,0.0,1.29,0.0,1.0,11.712,"Sin experiencia declarada, estudios interrumpidos",Talento de entrada
+6,896,24.367,2.994,0.027,0.0,1.229,0.0,0.0,8.659,"Sin experiencia declarada, estudios finalizados",Talento de entrada
+7,894,30.134,3.162,0.088,0.834,4.647,0.069,0.389,8.639,Alta actividad de búsqueda,Búsqueda intensiva
